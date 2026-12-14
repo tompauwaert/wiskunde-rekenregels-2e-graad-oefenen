@@ -1,0 +1,1736 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaartjes: rekenen met reële getallen</title>
+<style>
+:root { --tekst: #1d2530; --zacht: #5b6675; --lijn: #d5dbe3; --vlak: #f5f7fa; --accent: #1f4f8a; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; color: var(--tekst); background: var(--vlak); line-height: 1.45; }
+header { background: #fff; border-bottom: 1px solid var(--lijn); padding: 12px 16px 0; position: sticky; top: 0; z-index: 5; }
+h1 { font-size: 1.25rem; margin: 0 0 8px; }
+nav { display: flex; gap: 4px; flex-wrap: wrap; }
+nav button { border: 1px solid var(--lijn); border-bottom: none; background: var(--vlak); padding: 8px 14px; border-radius: 8px 8px 0 0; font: inherit; cursor: pointer; color: var(--zacht); }
+nav button.actief { background: #fff; color: var(--accent); font-weight: 600; border-color: var(--accent); }
+main { max-width: 900px; margin: 0 auto; padding: 16px; }
+.paneel { background: #fff; border: 1px solid var(--lijn); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
+h2 { font-size: 1.05rem; margin: 0 0 8px; }
+h3 { font-size: 1rem; margin: 18px 0 8px; }
+.uitleg { color: var(--zacht); margin: 6px 0; }
+.klein { font-size: 0.85rem; color: var(--zacht); }
+button { font: inherit; }
+button.gewoon, .rij button, .meer, .open { border: 1px solid var(--accent); background: #fff; color: var(--accent); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+button.gewoon:hover, .rij button:hover, .meer:hover, .open:hover { background: #eaf1fa; }
+input, select { font: inherit; padding: 6px 8px; border: 1px solid #9aa5b3; border-radius: 6px; background: #fff; }
+.rij { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+.rij label { display: flex; gap: 6px; align-items: center; }
+#rij { flex: 1 1 16em; min-width: 0; font: 600 1.15rem Consolas, monospace; padding: 10px 12px; letter-spacing: 0.03em; text-transform: uppercase; }
+#rij::placeholder { text-transform: none; font-weight: 400; letter-spacing: 0; }
+#melding { color: #a12020; font-weight: 600; min-height: 1.4em; margin: 8px 0 0; }
+.fout { color: #a12020; font-weight: 600; }
+.wacht { color: var(--zacht); font-style: italic; }
+
+/* kleuren per domein */
+.d-B { --kleur: #cfe2f7; --rand: #2f6fb3; }
+.d-Q { --kleur: #fde0bf; --rand: #b96300; }
+.d-M { --kleur: #d3edcd; --rand: #358129; }
+.d-E { --kleur: #fdf2b0; --rand: #8f7800; }
+.d-W { --kleur: #ead9f5; --rand: #7b3fa8; }
+.d-L { --kleur: #e6e8eb; --rand: #555d66; }
+.stapelmerk { display: none; }
+.nota { background: #f3f4f6; border-left: 4px solid #8a929c; padding: 6px 10px; }
+.nr { display: inline-block; font: 700 0.8rem Consolas, monospace; padding: 1px 6px; border-radius: 4px; background: var(--rand); color: #fff; vertical-align: middle; }
+
+/* bouwer */
+.knoop { border-left: 4px solid var(--rand); background: var(--kleur); border-radius: 6px; padding: 8px 10px; margin: 6px 0; }
+.kop { display: flex; align-items: center; gap: 10px; }
+.kop math { font-size: 1.3rem; }
+.weg { margin-left: auto; border: none; background: transparent; font-size: 1.3rem; line-height: 1; cursor: pointer; color: #6b3b3b; }
+.tak { margin: 6px 0 0 14px; }
+.taklabel { font-size: 0.8rem; color: var(--zacht); display: block; }
+.invoer { display: flex; gap: 8px; align-items: center; margin: 4px 0; }
+.invoer input { width: 15em; max-width: 100%; }
+
+/* kaartjes */
+.tegels { display: flex; flex-wrap: wrap; gap: 8px; }
+.kaart { position: relative; background: var(--kleur); border: 2px solid var(--rand); border-radius: 8px; min-width: 8.5em; min-height: 5em; padding: 28px 12px 10px; display: flex; align-items: center; justify-content: center; }
+.kaart .nr { position: absolute; top: 4px; left: 4px; }
+.kaart math { font-size: 1.35rem; }
+.domeinkop { display: flex; align-items: center; gap: 8px; }
+
+/* wiskunde */
+math { font-size: 1.15rem; font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", "Noto Sans Math", math; }
+mfrac { math-style: normal; }   /* breuken in breuken niet laten krimpen */
+mfrac > * { padding: 1px 3px; }
+.groot { overflow-x: auto; padding: 10px 4px; }
+.groot math { font-size: 1.6rem; }
+math .vak { border: 1.5px solid var(--rand, #555); background: var(--kleur, #fff); border-radius: 4px; padding: 3px 4px; margin: 0 2px; }
+math .vak.leeg { border: 1.5px dashed #444; background: #fff; }
+
+/* secties */
+details.sectie { border: 1px solid var(--lijn); border-radius: 8px; margin: 8px 0; background: #fff; }
+details.sectie > summary { cursor: pointer; padding: 10px 12px; font-weight: 600; color: var(--accent); }
+details.sectie[open] > summary { border-bottom: 1px solid var(--lijn); }
+details.sectie > :not(summary) { margin-left: 12px; margin-right: 12px; }
+.hints { padding-left: 1.4em; }
+.hints li { margin: 10px 0; }
+.hintkop { color: var(--zacht); margin-bottom: 4px; }
+.hintregel math, .hintkop math { font-size: 1.25rem; margin: 0 2px; }
+.meer { margin: 0 0 12px 12px; }
+table.vormen { border-collapse: collapse; margin: 10px 12px; }
+table.vormen th { text-align: left; font-weight: 400; color: var(--zacht); padding: 6px 16px 6px 0; }
+table.vormen td { padding: 6px 0; }
+table.vormen math { font-size: 1.4rem; }
+.groep { margin: 12px 12px; }
+.groepkop { margin-bottom: 4px; }
+table.stappen { border-collapse: collapse; }
+table.stappen td { padding: 5px 6px; vertical-align: middle; }
+table.stappen td.is { width: 1.2em; text-align: right; }
+table.stappen td.regel { color: var(--zacht); font-size: 0.85rem; padding-left: 18px; }
+table.stappen math { font-size: 1.3rem; }
+.wegen { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 10px; margin-top: 8px; margin-bottom: 8px; }
+.weg { border: 1px solid var(--lijn); border-radius: 8px; background: var(--vlak); overflow-x: auto; }
+.wegtitel { font-weight: 600; padding: 8px 12px; border-bottom: 1px solid var(--lijn); background: #fff; border-radius: 8px 8px 0 0; }
+.kortste { display: inline-block; font-weight: 600; font-size: 0.78rem; color: #1f6b2b; background: #e3f3e3; border: 1px solid #9ccf9f; border-radius: 10px; padding: 0 8px; margin-left: 6px; }
+.wegnota { margin-top: 10px; }
+.besluit { margin: 12px; padding-top: 10px; border-top: 1px solid var(--lijn); }
+.besluit math { font-size: 1.3rem; }
+
+/* opgaven */
+.opgaven { padding-left: 1.6em; }
+.opgaven > li { background: #fff; border: 1px solid var(--lijn); border-radius: 8px; padding: 8px 12px; margin: 10px 0; }
+.opgave math { font-size: 1.5rem; }
+.opgave { overflow-x: auto; padding: 8px 0; }
+.onder { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; }
+.regels li { margin: 6px 0; }
+table.niveaus { border-collapse: collapse; }
+.vinken { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+.vink { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border: 2px solid var(--rand, #9aa5b3); background: var(--kleur, #fff); border-radius: 8px; cursor: pointer; }
+.vink input { width: 1.1em; height: 1.1em; margin: 0; }
+.kleuren { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.kleurkaart { background: var(--kleur); border: 3px solid var(--rand); border-radius: 10px; padding: 14px 12px; display: flex; flex-direction: column; gap: 4px; min-height: 7.5em; }
+.kleurkaart .letter { font: 700 2.2rem Consolas, monospace; color: var(--rand); line-height: 1; }
+.kleurkaart span:last-child { color: var(--zacht); }
+table.niveaus td, table.niveaus th { border: 1px solid var(--lijn); padding: 5px 10px; text-align: left; }
+
+@media (max-width: 560px) {
+  main { padding: 10px; }
+  table.stappen td.regel { display: block; padding-left: 0; }
+}
+@page { margin: 1cm; }
+@media print {
+  header, .niet-afdrukken { display: none !important; }
+  body { background: #fff; }
+  main { max-width: none; padding: 0; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body.druk-kaartjes main > section:not(#tab-kaartjes), body.druk-reeks main > section:not(#tab-opgaven) { display: none !important; }
+  body.druk-kaartjes #tab-kaartjes, body.druk-reeks #tab-opgaven { display: block !important; }
+  .paneel { border: none; padding: 0; }
+  body.druk-kaartjes .tegels { gap: 0; }
+  body.druk-kaartjes .kaart { width: 6cm; height: 3.6cm; min-width: 0; min-height: 0; padding: 0.8cm 0.3cm 0.25cm; border-radius: 0; border: 1px dashed #555; break-inside: avoid; overflow: hidden; }
+  body.druk-kaartjes .kaart math { font-size: var(--afdruk, 14pt); }
+  body.druk-kaartjes .domeinkop { break-after: avoid; }
+  body.druk-kaartjes .stapelmerk { display: block; position: absolute; right: 0.25cm; top: 0.15cm; font: 8pt Arial, sans-serif; color: #444; }
+  body.druk-reeks .open, body.druk-reeks details { display: none; }
+  body.druk-reeks .opgaven > li { border: none; break-inside: avoid; margin: 18px 0; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Kaartjes: rekenen met reële getallen</h1>
+  <nav>
+    <button data-tab="bouwen">Bouwen</button>
+    <button data-tab="opgaven">Opgaven</button>
+    <button data-tab="kaartjes">Kaartjes</button>
+    <button data-tab="regels">Regels</button>
+  </nav>
+</header>
+<main>
+  <section id="tab-bouwen">
+    <div class="paneel">
+      <h2>1. Tik je kaartjes in</h2>
+      <p class="uitleg">Tik de nummers van je kaartjes achter elkaar, van buiten naar binnen. Begin bij het kaartje waar de andere in liggen.</p>
+      <div class="rij">
+        <input id="rij" spellcheck="false" autocomplete="off" autocapitalize="characters" placeholder="bijvoorbeeld: Q1a B2b Q0a" aria-label="Kaartnummers van buiten naar binnen">
+        <button id="wis">Opnieuw beginnen</button>
+      </div>
+      <p id="melding" role="alert"></p>
+    </div>
+    <div id="resultaat"></div>
+  </section>
+
+  <section id="tab-opgaven" hidden>
+    <div class="paneel niet-afdrukken">
+      <h2>Laat opgaven maken</h2>
+      <p class="uitleg">Kies een stapel, of kies zelf waarmee je wilt oefenen. De site kiest kaartjes die bij elkaar passen, waarin je verschillende rekenregels nodig hebt en die mooi uitkomen.</p>
+      <div class="rij">
+        <label>Kaartjes uit
+          <select id="kies-stapel"></select>
+        </label>
+      </div>
+      <div id="vrije-keuze">
+      <h3>Welke kleuren?</h3>
+      <div id="kleurkeuze" class="vinken"></div>
+      <p id="exponent-nota" class="klein" hidden>In het vakje van een exponentkaartje komen altijd blauwe kaartjes, ook als je blauw niet aanvinkt.</p>
+      <h3>Welke niveaus?</h3>
+      <div class="vinken">
+        <label class="vink"><input type="checkbox" name="niveau" value="1" checked> <strong>1</strong> één regel</label>
+        <label class="vink"><input type="checkbox" name="niveau" value="2" checked> <strong>2</strong> één regel met een hindernis</label>
+        <label class="vink"><input type="checkbox" name="niveau" value="3"> <strong>3</strong> meerdere regels of een valkuil</label>
+      </div>
+      </div>
+      <div class="rij">
+        <label>Aantal kaartjes per opgave
+          <select id="kies-kaartjes">
+            <option value="2">2</option>
+            <option value="3" selected>3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+          </select>
+        </label>
+        <label>Aantal opgaven
+          <select id="kies-aantal">
+            <option value="1">1</option>
+            <option value="5" selected>5</option>
+            <option value="10">10</option>
+          </select>
+        </label>
+      </div>
+      <div class="rij">
+        <button id="maak">Maak opgaven</button>
+        <button id="druk-reeks">Druk de reeks af</button>
+        <label><input type="checkbox" id="met-oplossing"> oplossingen onderaan tonen</label>
+      </div>
+    </div>
+    <div id="reeks"></div>
+  </section>
+
+  <section id="tab-kaartjes" hidden>
+    <div class="paneel niet-afdrukken">
+      <h2>Kaartjes en stapels</h2>
+      <p class="uitleg"><span id="aantal-kaartjes"></span> kaartjes in zes kleuren, verdeeld over tien stapels van veertien kaartjes. Een kaartje met een 0 in het nummer heeft geen vakje. Afgedrukt meet elk kaartje 6 op 3,6 cm, klaar om uit te knippen.</p>
+      <div class="rij">
+        <label>Toon
+          <select id="toon-stapel"></select>
+        </label>
+        <button id="druk-kaartjes">Druk deze kaartjes af</button>
+      </div>
+      <p class="klein">Sommige kaartjes zitten in twee stapels. Druk daarom elke stapel apart af.</p>
+      <details class="sectie"><summary>Voor de leraar: de tien stapels</summary><div id="stapels-overzicht"></div></details>
+      <details class="sectie"><summary>Voor de leraar: routes voor tien duo's</summary>
+        <p class="klein">Elk duo werkt drie rondes, telkens met een andere stapel. Elke stapel ligt per ronde bij één duo. De routes zijn zo gekozen dat elk duo zoveel mogelijk verschillende rekenregels tegenkomt.</p>
+        <div id="routes-overzicht"></div></details>
+    </div>
+    <div id="alle-kaartjes"></div>
+  </section>
+
+  <section id="tab-regels" hidden>
+    <div class="paneel">
+      <h2>Regels</h2>
+      <ul class="regels">
+        <li><strong>Vakje.</strong> Een kaartje met een vakje vraagt om een ander kaartje. Een kaartje zonder vakje sluit de uitdrukking af.</li>
+        <li><strong>Haakjes.</strong> Wat je in een vakje legt, is één geheel. Schrijf het tussen haakjes. Rond één positief getal mag je de haakjes weglaten.</li>
+        <li><strong>Exponentkaartjes.</strong> In het vakje van een geel E-kaartje komen alleen blauwe B-kaartjes, en in die B-kaartjes ook alleen B-kaartjes. Zo is de exponent altijd een geheel getal.</li>
+        <li><strong>Letters.</strong> Een letter staat voor een reëel getal dat je niet kent. Je rekent ermee zoals met een getal. Een letter komt niet onder een wortelteken en niet in een exponentvakje.</li>
+        <li><strong>Stapels.</strong> Je werkt met één stapel van veertien kaartjes. Leg drie kaartjes in elkaar: twee met een vakje en één invulkaartje. Wie wil, probeert er vier.</li>
+        <li><strong>Antwoord.</strong> Een macht, een wortelvorm of een uitdrukking met een letter mag blijven staan.</li>
+      </ul>
+      <h3>De zes kleuren</h3>
+      <div id="kleuren" class="kleuren"></div>
+      <h3>Het nummer op een kaartje</h3>
+      <p>De letter is de kleur, het cijfer is het niveau, de kleine letter is het volgnummer. B2a is dus een blauw kaartje van niveau 2.</p>
+      <table class="niveaus">
+        <tr><th>Niveau</th><th>Betekenis</th></tr>
+        <tr><td>0</td><td>Invulkaartje zonder vakje</td></tr>
+        <tr><td>1</td><td>Eén regel die rechtstreeks toepasbaar is</td></tr>
+        <tr><td>2</td><td>Eén regel met een hindernis, zoals een minteken of een negatieve exponent</td></tr>
+        <tr><td>3</td><td>Twee of meer regels in één kaartje, of een bekende valkuil</td></tr>
+        <tr><td>4</td><td>Vakje in de exponent</td></tr>
+      </table>
+    </div>
+  </section>
+</main>
+<script>
+'use strict';
+
+/* ============================================================
+   Rekenkern: exact rekenen met breuken, machten en vierkantswortels,
+   met een uitwerking stap per stap.
+   ============================================================ */
+
+class Fout extends Error {
+  constructor(code) { super(code); this.code = code; }
+}
+
+// ---------- Rationale getallen met BigInt ----------
+const abs = a => (a < 0n ? -a : a);
+function ggd(a, b) { a = abs(a); b = abs(b); while (b) { const t = a % b; a = b; b = t; } return a; }
+function Q(n, d = 1n) {
+  n = BigInt(n); d = BigInt(d);
+  if (d === 0n) throw new Fout('nul');
+  if (d < 0n) { n = -n; d = -d; }
+  const g = ggd(n, d) || 1n;
+  return { n: n / g, d: d / g };
+}
+const qAdd = (a, b) => Q(a.n * b.d + b.n * a.d, a.d * b.d);
+const qSub = (a, b) => Q(a.n * b.d - b.n * a.d, a.d * b.d);
+const qMul = (a, b) => Q(a.n * b.n, a.d * b.d);
+const qDiv = (a, b) => Q(a.n * b.d, a.d * b.n);
+const qNeg = a => ({ n: -a.n, d: a.d });
+const qInt = a => a.d === 1n;
+function qPow(a, n) {
+  if (n < 0n) return qPow(qDiv(Q(1), a), -n);
+  if (n > 20000n) throw new Fout('groot');
+  return { n: a.n ** n, d: a.d ** n };
+}
+function bigNaarGetal(b) {
+  const s = b.toString();
+  if (s.length < 300) return Number(b);
+  return Number(s.slice(0, 15)) * Math.pow(10, s.length - 15);
+}
+function qNum(a) {
+  const x = bigNaarGetal(a.n) / bigNaarGetal(a.d);
+  return Number.isNaN(x) ? 0 : x;
+}
+
+// ---------- Getallen met wortels: som van (breuk · √kwadraatvrij) ----------
+function iwortel(n) {            // gehele vierkantswortel van een BigInt
+  if (n < 2n) return n;
+  let x = n, y = (x + 1n) >> 1n;          // methode van Newton: werkt ook voor heel grote getallen
+  while (y < x) { x = y; y = (x + n / x) >> 1n; }
+  return x;
+}
+function kwadraatvrij(n) {       // n > 0  →  [k, m] met n = k² · m
+  let k = 1n, m = 1n, r = n;
+  for (let p = 2n; p * p <= r && p < 20000n; p++) {
+    let c = 0;
+    while (r % p === 0n) { r /= p; c++; }
+    if (c) { k *= p ** BigInt(c >> 1); if (c & 1) m *= p; }
+  }
+  const s = iwortel(r);
+  if (s * s === r) k *= s; else m *= r;
+  return [k, m];
+}
+/* Een term heeft een sleutel: het getal onder de wortel ('1' = geen wortel), eventueel gevolgd door
+   '|' en de letters met hun exponent, bijvoorbeeld '1|a^2' voor a² en '3|a^1' voor a√3. */
+const heeftLetter = k => k.indexOf('|') >= 0;
+function leesSleutel(k) {
+  const i = k.indexOf('|');
+  if (i < 0) return { r: BigInt(k), l: null };
+  const l = new Map();
+  for (const st of k.slice(i + 1).split('.')) { const j = st.indexOf('^'); l.set(st.slice(0, j), Number(st.slice(j + 1))); }
+  return { r: BigInt(k.slice(0, i)), l };
+}
+function maakSleutel(r, l) {
+  const d = l ? [...l].filter(x => x[1] !== 0).sort((x, y) => (x[0] < y[0] ? -1 : 1)) : [];
+  return r.toString() + (d.length ? '|' + d.map(x => x[0] + '^' + x[1]).join('.') : '');
+}
+function eLetters(a) { for (const k of a.keys()) if (heeftLetter(k)) return true; return false; }
+function eenterm(a) {             // de enige term van een waarde met één term: { q, r, l }
+  const [[k, q]] = a;
+  const sl = leesSleutel(k);
+  return { q, r: sl.r, l: sl.l };
+}
+function E(q) { const m = new Map(); if (q.n !== 0n) m.set('1', q); return m; }
+function eTerm(m, sleutel, q) {
+  const oud = m.get(sleutel);
+  const s = oud ? qAdd(oud, q) : q;
+  if (s.n === 0n) m.delete(sleutel); else m.set(sleutel, s);
+}
+function eAdd(a, b) { const m = new Map(a); for (const [k, q] of b) eTerm(m, k, q); return m; }
+function eNeg(a) { const m = new Map(); for (const [k, q] of a) m.set(k, qNeg(q)); return m; }
+const eSub = (a, b) => eAdd(a, eNeg(b));
+function eMul(a, b) {
+  const m = new Map();
+  for (const [k1, q1] of a) for (const [k2, q2] of b) {
+    if (!heeftLetter(k1) && !heeftLetter(k2)) {
+      const [k, r] = kwadraatvrij(BigInt(k1) * BigInt(k2));
+      eTerm(m, r.toString(), qMul(qMul(q1, q2), Q(k)));
+      continue;
+    }
+    const s1 = leesSleutel(k1), s2 = leesSleutel(k2);
+    const [k, r] = kwadraatvrij(s1.r * s2.r);
+    const l = new Map(s1.l || []);
+    for (const [x, e] of (s2.l || [])) l.set(x, (l.get(x) || 0) + e);
+    eTerm(m, maakSleutel(r, l), qMul(qMul(q1, q2), Q(k)));
+  }
+  return m;
+}
+const eIsRat = a => a.size === 0 || (a.size === 1 && a.has('1'));
+const eRat = a => a.get('1') || Q(0);
+const eGelijk = (a, b) => eSub(a, b).size === 0;
+function eBenader(a) {           // met een letter is er geen benadering: NaN
+  let s = 0;
+  for (const [k, q] of a) s += heeftLetter(k) ? NaN : qNum(q) * Math.sqrt(Number(k));
+  return s;
+}
+function eInv(a) {
+  if (a.size === 0) throw new Fout('nul');
+  if (a.size === 1) {
+    const [[k, q]] = a;
+    if (heeftLetter(k)) {
+      const t = eenterm(a), l = new Map();
+      for (const [x, e] of t.l) l.set(x, -e);
+      return new Map([[maakSleutel(t.r, l), qDiv(Q(1), qMul(q, Q(t.r)))]]);
+    }
+    return new Map([[k, qDiv(Q(1), qMul(q, Q(BigInt(k))))]]);
+  }
+  if (eLetters(a)) throw new Fout('vast');
+  if (a.size === 2) {
+    const [[k1, q1], [k2, q2]] = a;
+    const noemer = qSub(qMul(qMul(q1, q1), Q(BigInt(k1))), qMul(qMul(q2, q2), Q(BigInt(k2))));
+    if (noemer.n === 0n) throw new Fout('nul');
+    return eMul(eSub(new Map([[k1, q1]]), new Map([[k2, q2]])), E(qDiv(Q(1), noemer)));
+  }
+  throw new Fout('vast');
+}
+function ePow(a, n) {
+  if (eIsRat(a)) return E(qPow(eRat(a), n));
+  if (n < 0n) return ePow(eInv(a), -n);
+  if (n > 200n) throw new Fout('groot');
+  let r = E(Q(1)), b = a, e = n;
+  while (e > 0n) { if (e & 1n) r = eMul(r, b); e >>= 1n; if (e) b = eMul(b, b); }
+  return r;
+}
+
+// ---------- Knopen van de uitdrukkingsboom ----------
+const N = (v, extra) => Object.assign({ t: 'num', v, kind: null }, extra || {});
+const NQ = q => N(E(q));
+const NI = n => N(E(Q(n)));
+const LETTERS = 'abxyz';
+const NL = (x, e = 1) => N(new Map([[maakSleutel(1n, new Map([[x, e]])), Q(1)]]));
+/* Is deze waarde precies één letter met een exponent (a, a², x⁻¹)? Dan { x, e }, anders null. */
+function letterMacht(n) {
+  if (n.t !== 'num' || n.kind || n.v.size !== 1) return null;
+  const t = eenterm(n.v);
+  if (!t.l || t.l.size !== 1 || t.r !== 1n || t.q.n !== 1n || t.q.d !== 1n) return null;
+  const [[x, e]] = t.l;
+  return { x, e };
+}
+function machtAtoom(b, e, s = 1) {
+  const v = E(qPow(Q(b), e));
+  return N(s < 0 ? eNeg(v) : v, { kind: 'pow', b, e, s });
+}
+/* Is dit gewone getal een macht van grondtal b (met eventueel een minteken)? Dan die macht, anders null. */
+function alsMacht(g, b) {
+  if (g.kind || !eIsRat(g.v) || g.v.size === 0) return null;
+  const q = eRat(g.v), s = q.n < 0n ? -1 : 1, n = abs(q.n);
+  if (n !== 1n && q.d !== 1n) return null;
+  const doel = n === 1n ? q.d : n;
+  if (doel === 1n) return null;
+  let p = b;
+  for (let k = 1n; k <= 200n; k++, p *= b) {
+    if (p === doel) return machtAtoom(b, n === 1n ? -k : k, s);
+    if (p > doel) return null;
+  }
+  return null;
+}
+function wortelAtoom(q) {        // q > 0, geen volkomen kwadraat
+  const [k, m] = kwadraatvrij(q.n * q.d);
+  return N(new Map([[m.toString(), Q(k, q.d)]]), { kind: 'surd', r: q });
+}
+const ruw = (n, d, kind) => N(E(Q(n, d)), { kind, rn: n, rd: d });
+function eenvoudigeWortel(a) {
+  if (a.kind !== 'surd' || !qInt(a.r)) return false;
+  const [k] = kwadraatvrij(a.r.n);
+  return k === 1n;
+}
+const teVereenvoudigen = a => a.kind === 'surd' && !eenvoudigeWortel(a);
+
+// ---------- Ontleder voor de notatie op de kaartjes ----------
+const SUP = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-' };
+function ontleed(tekst) {
+  const s = tekst.replace(/\s+/g, '');
+  let i = 0, vakjes = 0;
+  const kijk = () => s[i];
+  const eis = c => { if (s[i] !== c) throw new Error('Verwacht ' + c + ' in ' + tekst + ' op ' + i); i++; };
+  const isCijfer = c => c >= '0' && c <= '9';
+  const isLetter = c => c !== undefined && LETTERS.includes(c);
+  const factorstart = c => c !== undefined && (isCijfer(c) || c === '(' || c === '√' || c === '□' || isLetter(c));
+  const gewoon = x => x.t === 'num' && !x.kind;
+  const metLetter = x => gewoon(x) && x.v.size === 1 && eLetters(x.v);
+  const kaal = x => { if (x.t === 'slot') x.kaal = true; return x; };
+  const zonderHaakjes = x => kaal(x.t === 'par' ? x.a : x);
+  const min = x => (x.t === 'num' && !x.kind ? N(eNeg(x.v)) : { t: 'neg', a: x });
+
+  function som() {
+    let l = product();
+    while (kijk() === '+' || kijk() === '−') {
+      const op = s[i++];
+      l = { t: op === '+' ? 'add' : 'sub', a: l, b: product() };
+    }
+    return l;
+  }
+  function product() {
+    let l = unair();
+    while (kijk() === '·') { i++; l = { t: 'mul', a: l, b: unair() }; }
+    return l;
+  }
+  function unair() {
+    if (kijk() === '−') { i++; return min(unair()); }
+    return breuk();
+  }
+  function breuk() {
+    const a = naastElkaar();
+    if (kijk() !== '/') return a;
+    i++;
+    const b = naastElkaar();
+    const t = zonderHaakjes(a), n = zonderHaakjes(b);
+    const heel = x => x.t === 'num' && !x.kind && eIsRat(x.v) && qInt(eRat(x.v));
+    if (heel(t) && heel(n) && eRat(n.v).n > 1n && ggd(eRat(t.v).n, eRat(n.v).n) === 1n) {
+      return NQ(Q(eRat(t.v).n, eRat(n.v).n));
+    }
+    if (metLetter(t) && heel(n) && eRat(n.v).n > 1n && ggd(eenterm(t.v).q.n, eRat(n.v).n) === 1n) {   // a/2, 3x/4
+      return N(eMul(t.v, E(Q(1, eRat(n.v).n))));
+    }
+    return { t: 'frac', a: t, b: n };
+  }
+  function naastElkaar() {
+    let l = macht();
+    while (factorstart(kijk())) {
+      const r = macht();
+      // 2a, 3x², ab: een getal of een letter met een letter ernaast is één eenterm
+      if (metLetter(r) && gewoon(l) && l.v.size === 1 && (eIsRat(l.v) || eLetters(l.v))) l = N(eMul(l.v, r.v));
+      else l = { t: 'mul', a: l, b: r, impl: true };
+    }
+    return l;
+  }
+  function macht() {
+    let a = atoom();
+    for (;;) {
+      if (kijk() in SUP) {
+        let e = '';
+        while (kijk() in SUP) e += SUP[s[i++]];
+        const lm = letterMacht(a);
+        a = lm && lm.e === 1 ? NL(lm.x, Number(e)) : { t: 'pow', a, b: NI(BigInt(e)) };
+      } else if (kijk() === '^') {
+        i++; eis('{');
+        const e = som(); eis('}');
+        if (e.t === 'slot') { e.kaal = true; e.exp = true; }
+        a = { t: 'pow', a, b: e };
+      } else return a;
+    }
+  }
+  function atoom() {
+    const c = kijk();
+    if (isCijfer(c)) {
+      let g = '';
+      while (isCijfer(kijk())) g += s[i++];
+      return NI(BigInt(g));
+    }
+    if (c === '□') { i++; return { t: 'slot', i: vakjes++ }; }
+    if (isLetter(c)) { i++; return NL(c); }
+    if (c === '(') { i++; const e = som(); eis(')'); return { t: 'par', a: kaal(e) }; }
+    if (c === '√') {
+      i++;
+      if (kijk() === '(') { i++; const e = som(); eis(')'); return { t: 'sqrt', a: kaal(e) }; }
+      return { t: 'sqrt', a: kaal(atoom()) };
+    }
+    throw new Error('Onverwacht teken ' + c + ' in ' + tekst);
+  }
+  const boom = som();
+  if (i !== s.length) throw new Error('Niet volledig ontleed: ' + tekst);
+  return { boom, vakjes };
+}
+
+// ---------- Weergave in MathML ----------
+const mo = x => '<mo>' + x + '</mo>';
+const mn = x => '<mn>' + x + '</mn>';
+const rij = x => '<mrow>' + x + '</mrow>';
+const haak = x => '<mrow><mo>(</mo>' + x + '<mo>)</mo></mrow>';
+const groot = b => b.toString();
+
+function ratMml(q) {             // q ≥ 0
+  return qInt(q) ? mn(groot(q.n)) : '<mfrac>' + mn(groot(q.n)) + mn(groot(q.d)) + '</mfrac>';
+}
+function rang(k) {               // volgorde van de termen: eerst letters (hoogste graad eerst), dan het getal, dan de wortels
+  if (k === '1') return [1, 0n];
+  const sl = leesSleutel(k);
+  if (!sl.l) return [2, sl.r];
+  let g = 0;
+  for (const e of sl.l.values()) g += e;
+  return [0, BigInt(-g)];
+}
+function termen(v) {
+  return [...v].sort((x, y) => {
+    const a = rang(x[0]), b = rang(y[0]);
+    return a[0] - b[0] || (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0));
+  });
+}
+function letterTermMml(k, a) {   // a = de coëfficiënt zonder teken; letters met een negatieve exponent komen in de noemer
+  const sl = leesSleutel(k);
+  let boven = '', onder = '';
+  for (const [x, e] of [...sl.l].sort((p, q) => (p[0] < q[0] ? -1 : 1))) {
+    const m = p => (p === 1 ? '<mi>' + x + '</mi>' : '<msup><mi>' + x + '</mi>' + mn(p) + '</msup>');
+    if (e > 0) boven += m(e); else onder += m(-e);
+  }
+  if (sl.r !== 1n) boven += '<msqrt>' + mn(groot(sl.r)) + '</msqrt>';
+  const teller = (a.n === 1n && boven ? '' : mn(groot(a.n))) + boven;
+  const noemer = (a.d === 1n ? '' : mn(groot(a.d))) + onder;
+  return noemer ? '<mfrac>' + rij(teller) + rij(noemer) + '</mfrac>' : teller;
+}
+function elemMml(v) {
+  if (v.size === 0) return mn('0');
+  let uit = '';
+  termen(v).forEach(([k, q], idx) => {
+    const negatief = q.n < 0n, a = { n: abs(q.n), d: q.d };
+    let kern;
+    if (k === '1') kern = ratMml(a);
+    else if (heeftLetter(k)) kern = letterTermMml(k, a);
+    else {
+      const w = '<msqrt>' + mn(k) + '</msqrt>';
+      const teller = (a.n === 1n ? '' : mn(groot(a.n))) + w;
+      kern = qInt(a) ? teller : '<mfrac>' + rij(teller) + mn(groot(a.d)) + '</mfrac>';
+    }
+    uit += (idx === 0 ? (negatief ? mo('−') : '') : mo(negatief ? '−' : '+')) + kern;
+  });
+  return rij(uit);
+}
+function numMml(x) {
+  if (x.kind === 'pow') {
+    const g = x.b < 0n ? haak(mo('−') + mn(groot(-x.b))) : mn(groot(x.b));
+    const e = x.e < 0n ? rij(mo('−') + mn(groot(-x.e))) : mn(groot(x.e));
+    const m = '<msup>' + g + e + '</msup>';
+    return x.s < 0 ? rij(mo('−') + m) : m;
+  }
+  if (x.kind === 'surd') return '<msqrt>' + ratMml(x.r) + '</msqrt>';
+  if (x.kind === 'gelijk' || x.kind === 'onv') {
+    const f = '<mfrac>' + mn(groot(abs(x.rn))) + mn(groot(x.rd)) + '</mfrac>';
+    return x.rn < 0n ? rij(mo('−') + f) : f;
+  }
+  return elemMml(x.v);
+}
+function numHaakjes(x, ctx) {
+  if (x.kind === 'pow') return ctx === 'grondtal' || (x.s < 0 && ['bijR', 'afR', 'malR', 'min'].includes(ctx));
+  if (x.kind === 'surd') return ctx === 'grondtal';
+  const meerdere = !x.kind && x.v.size > 1;
+  if (meerdere) return ['malL', 'malR', 'grondtal', 'min', 'afR'].includes(ctx);
+  const negatief = x.kind ? x.rn < 0n : (x.v.size === 1 && [...x.v.values()][0].n < 0n);
+  if (negatief) return ['bijR', 'afR', 'malR', 'grondtal', 'min'].includes(ctx);
+  const geheel = !x.kind && eIsRat(x.v) && qInt(eRat(x.v));
+  const lm = letterMacht(x);
+  if (lm && lm.e === 1) return false;                 // één letter: nooit haakjes
+  return ctx === 'grondtal' && !geheel;
+}
+const HAAKJES = {
+  add: ['malL', 'malR', 'grondtal', 'min', 'afR'],
+  sub: ['malL', 'malR', 'grondtal', 'min', 'afR'],
+  neg: ['bijR', 'afR', 'malR', 'grondtal'],
+  mul: ['grondtal'], frac: ['grondtal'], pow: ['grondtal'], sqrt: ['grondtal'], par: [], num: [], slot: []
+};
+/* opties: { kinderen: [...], vorm: 'vak' | 'gewoon' } voor kaartjes die nog vakjes bevatten */
+function mml(x, ctx, opties) {
+  ctx = ctx || 'top';
+  let uit;
+  switch (x.t) {
+    case 'num': uit = numMml(x); return numHaakjes(x, ctx) ? haak(uit) : uit;
+    case 'add': uit = mml(x.a, 'bijL', opties) + mo('+') + mml(x.b, 'bijR', opties); break;
+    case 'sub': uit = mml(x.a, 'bijL', opties) + mo('−') + mml(x.b, 'afR', opties); break;
+    case 'mul': uit = mml(x.a, 'malL', opties) + (x.impl ? '' : mo('⋅')) + mml(x.b, 'malR', opties); break;
+    case 'frac': uit = '<mfrac>' + rij(mml(x.a, 'deel', opties)) + rij(mml(x.b, 'deel', opties)) + '</mfrac>'; break;
+    case 'pow': uit = '<msup>' + rij(mml(x.a, 'grondtal', opties)) + rij(mml(x.b, 'exponent', opties)) + '</msup>'; break;
+    case 'sqrt': uit = '<msqrt>' + mml(x.a, 'wortel', opties) + '</msqrt>'; break;
+    case 'neg': uit = mo('−') + mml(x.a, 'min', opties); break;
+    case 'par': uit = haak(mml(x.a, 'top', opties)); break;
+    case 'slot': return slotMml(x, ctx, opties);
+  }
+  uit = rij(uit);
+  const naMin = ['bijR', 'afR', 'malR', 'min'].includes(ctx) && begintMetMin(x, opties);
+  return HAAKJES[x.t].includes(ctx) || naMin ? haak(uit) : uit;
+}
+/* Begint deze uitdrukking met een minteken? Dan heeft ze haakjes nodig na een bewerkingsteken. */
+function begintMetMin(x, opties) {
+  switch (x.t) {
+    case 'num': {
+      if (x.kind === 'pow') return x.s < 0;
+      if (x.kind === 'surd') return false;
+      if (x.kind) return x.rn < 0n;
+      const t = termen(x.v);
+      return t.length > 0 && t[0][1].n < 0n;
+    }
+    case 'neg': return true;
+    case 'add': case 'sub': case 'mul': return begintMetMin(x.a, opties);
+    case 'slot': {
+      const kind = opties && opties.kinderen ? opties.kinderen[x.i] : null;
+      return !!kind && opties.vorm !== 'vak' && !x.kaal && begintMetMin(kind.kaart.boom, { kinderen: kind.kinderen, vorm: opties.vorm });
+    }
+  }
+  return false;
+}
+const LEEG = '<mrow class="vak leeg"><mspace width="1.3em" height="0.9em" depth="0.25em"></mspace></mrow>';
+function slotMml(x, ctx, opties) {
+  const kind = opties && opties.kinderen ? opties.kinderen[x.i] : null;
+  if (!kind) return LEEG;
+  const binnen = mml(kind.kaart.boom, 'top', { kinderen: kind.kinderen, vorm: opties.vorm });
+  if (opties.vorm === 'vak') return '<mrow class="vak d-' + kind.kaart.dom + '">' + binnen + '</mrow>';
+  // gewone schrijfwijze: haakjes alleen waar de volgorde van de bewerkingen ze vraagt
+  return mml(kind.kaart.boom, x.kaal ? 'top' : ctx, { kinderen: kind.kinderen, vorm: opties.vorm });
+}
+
+// ---------- Eén rekenstap ----------
+function plat(x) { return x.t === 'par' && x.a.t === 'num' ? x.a : x; }
+/* Twee wegen: 'regels' past de rekenregel van het kaartje toe, 'direct' rekent eerst de haakjes of de macht uit. */
+let STRATEGIE = 'regels';
+const ruwGetal = n => n.kind === 'gelijk' || n.kind === 'onv';
+const isGetal = n => n.t === 'num' && !ruwGetal(n);
+function somVan(x) {               // een som of verschil van twee getallen, eventueel tussen haakjes
+  const k = x.t === 'par' ? x.a : x;
+  return (k.t === 'add' || k.t === 'sub') && isGetal(k.a) && isGetal(k.b) ? k : null;
+}
+function kanSamen(k) {             // kun je de twee termen tot één getal samennemen?
+  const a = k.a.v, b = k.b.v;
+  const v = k.t === 'add' ? eAdd(a, b) : eSub(a, b);
+  return v.size < a.size + b.size || a.size === 0 || b.size === 0;
+}
+const uitwerken = k => STRATEGIE === 'regels' || !kanSamen(k);
+const maal = (a, b) => ({ t: 'mul', a, b });
+const minVan = n => (!n.kind ? N(eNeg(n.v)) : { t: 'neg', a: n });
+const R_PLUS_HAAKJES = 'plusteken voor haakjes: de haakjes mogen weg';
+const R_MIN_HAAKJES = 'minteken voor haakjes: elk teken keert om';
+const R_DISTR = 'distributiviteit: de factor maal elke term';
+const R_TWEE_SOMMEN = 'twee sommen vermenigvuldigen: elke term maal elke term';
+const R_TEGENGESTELD = 'tegengestelde van een som: elk teken keert om';
+const R_GELIJKSOORTIG = 'gelijksoortige termen samennemen: de letter afzonderen';
+const R_PRODUCT_MACHTEN = 'product van machten met hetzelfde grondtal: exponenten optellen';
+const R_QUOTIENT_MACHTEN = 'quotiënt van machten met hetzelfde grondtal: exponenten aftrekken';
+const R_MIN_MAAL_MIN = 'tekenregel: min maal min is plus';
+const R_MIN_DOOR_MIN = 'tekenregel: min gedeeld door min is plus';
+/* Twee gewone getallen of eentermen die allebei negatief zijn? Dan eerst de tekenregel als aparte stap. */
+function beideNegatief(a, b) {
+  if (a.kind || b.kind || a.v.size !== 1 || b.v.size !== 1) return false;
+  return [...a.v.values()][0].n < 0n && [...b.v.values()][0].n < 0n;
+}
+function inKind(x, sleutel) {
+  const r = stap(x[sleutel]);
+  if (!r) return null;
+  const y = Object.assign({}, x);
+  y[sleutel] = r.node;
+  return { node: plat(y), regel: r.regel, stil: r.stil, focus: r.focus };
+}
+function met(x, sleutel, r) {
+  const y = Object.assign({}, x);
+  y[sleutel] = r.node;
+  return { node: y, regel: r.regel, stil: r.stil, focus: r.focus || x[sleutel] };
+}
+function ontvouw(a) {            // een macht uitrekenen
+  const teken = n => (a.s < 0 ? { t: 'neg', a: n } : n);
+  if (a.e < 0n) return { node: teken({ t: 'frac', a: NI(1), b: a.e === -1n ? NI(a.b) : machtAtoom(a.b, -a.e) }), regel: 'negatieve exponent: a⁻ⁿ = 1/aⁿ' };
+  if (a.e === 0n) return { node: NI(a.s < 0 ? -1 : 1), regel: 'exponent nul: a⁰ = 1' };
+  if (a.e === 1n) return { node: N(a.v), stil: true };
+  return { node: N(a.v), regel: 'macht uitrekenen' };
+}
+const R_ALS_MACHT = 'schrijf het getal als een macht met hetzelfde grondtal';
+/* Staat er naast een macht een getal dat zelf een macht van dat grondtal is? Schrijf het dan zo. */
+function herschrijfAlsMacht(x) {
+  if (STRATEGIE !== 'regels') return null;
+  for (const [k, o] of [['a', 'b'], ['b', 'a']]) {
+    const p = x[o], g = x[k];
+    if (p.kind !== 'pow' || p.b < 2n) continue;
+    const m = alsMacht(g, p.b);
+    if (m) return met(x, k, { node: m, regel: R_ALS_MACHT, focus: g });
+  }
+  return null;
+}
+const vereenvoudig = a => ({ node: N(a.v), regel: 'wortel vereenvoudigen' });
+const R = {
+  gelijknamig: 'breuken gelijknamig maken',
+  maalBreuk: 'breuken vermenigvuldigen: teller maal teller, noemer maal noemer',
+  omgekeerde: 'delen door een breuk is vermenigvuldigen met het omgekeerde',
+  wortelvrij: 'noemer wortelvrij maken'
+};
+
+function stap(x) {
+  const r = stapKern(x);
+  if (r && !r.focus) r.focus = x;
+  return r;
+}
+function stapKern(x) {
+  switch (x.t) {
+    case 'num':
+      return x.kind === 'onv' ? { node: NQ(Q(x.rn, x.rd)), regel: 'breuk vereenvoudigen' } : null;
+    case 'par': {
+      const r = inKind(x, 'a');
+      return r || { node: x.a, stil: true };
+    }
+    case 'neg': {
+      const som = somVan(x.a);
+      if (som && uitwerken(som)) {
+        return { node: { t: som.t === 'add' ? 'sub' : 'add', a: minVan(som.a), b: som.b }, regel: R_TEGENGESTELD };
+      }
+      const r = inKind(x, 'a'); if (r) return r;
+      const a = x.a;
+      if (a.kind === 'pow') return { node: machtAtoom(a.b, a.e, -a.s), stil: true };
+      if (teVereenvoudigen(a)) return met(x, 'a', vereenvoudig(a));
+      const v = eNeg(a.v);
+      return a.v.size > 1 ? { node: N(v), regel: 'tegengestelde van een som: elk teken keert om' } : { node: N(v), stil: true };
+    }
+    case 'add': case 'sub': return stapSom(x);
+    case 'mul': return stapMaal(x);
+    case 'frac': return stapBreuk(x);
+    case 'pow': return stapMacht(x);
+    case 'sqrt': return stapWortel(x);
+  }
+  throw new Error('Onbekende knoop ' + x.t);
+}
+
+function stapSom(x) {
+  if (x.b.t === 'par' && isGetal(x.a)) {          // haakjes weglaten na een plus- of minteken
+    const som = somVan(x.b);
+    if (som && uitwerken(som)) {
+      const plus = x.t === 'add';
+      const eerste = { t: x.t, a: x.a, b: som.a };
+      const zelfde = plus === (som.t === 'add') ? 'add' : 'sub';
+      return { node: { t: plus ? som.t : (som.t === 'add' ? 'sub' : 'add'), a: eerste, b: som.b }, regel: plus ? R_PLUS_HAAKJES : R_MIN_HAAKJES };
+    }
+  }
+  const r = inKind(x, 'a') || inKind(x, 'b'); if (r) return r;
+  const a = x.a, b = x.b, plus = x.t === 'add';
+  for (const k of ['a', 'b']) if (x[k].kind === 'pow') return met(x, k, ontvouw(x[k]));
+  for (const k of ['a', 'b']) if (teVereenvoudigen(x[k])) return met(x, k, vereenvoudig(x[k]));
+  if (eIsRat(a.v) && eIsRat(b.v)) {
+    const qa = eRat(a.v), qb = eRat(b.v);
+    const alGelijk = a.kind === 'gelijk' && b.kind === 'gelijk';
+    if (!alGelijk && qa.d !== qb.d) {
+      const L = qa.d * qb.d / ggd(qa.d, qb.d);
+      return { node: { t: x.t, a: ruw(qa.n * (L / qa.d), L, 'gelijk'), b: ruw(qb.n * (L / qb.d), L, 'gelijk') }, regel: R.gelijknamig };
+    }
+    const L = alGelijk ? a.rd : qa.d;
+    const ta = alGelijk ? a.rn : qa.n, tb = alGelijk ? b.rn : qb.n;
+    const t = plus ? ta + tb : ta - tb;
+    if (L === 1n) return { node: NI(t), regel: plus ? 'optellen' : 'aftrekken' };
+    const regel = plus ? 'tellers optellen, noemer behouden' : 'tellers aftrekken, noemer behouden';
+    return { node: ggd(t, L) > 1n ? ruw(t, L, 'onv') : NQ(Q(t, L)), regel };
+  }
+  const v = plus ? eAdd(a.v, b.v) : eSub(a.v, b.v);
+  if (v.size === a.v.size + b.v.size) return { node: N(v), stil: true };
+  const gedeeld = [...a.v.keys()].filter(k => k !== '1' && b.v.has(k));
+  if (gedeeld.some(heeftLetter)) return { node: N(v), regel: R_GELIJKSOORTIG };
+  return { node: N(v), regel: gedeeld.length ? 'gelijksoortige wortels samennemen' : (plus ? 'optellen' : 'aftrekken') };
+}
+
+function stapMaal(x) {
+  {
+    const sa = somVan(x.a), sb = somVan(x.b);
+    if (sa && sb && (STRATEGIE === 'regels' || (!kanSamen(sa) && !kanSamen(sb)))) {
+      const tb = sb.t === 'add', ta = sa.t === 'add';
+      let n = maal(sa.a, sb.a);
+      n = { t: tb ? 'add' : 'sub', a: n, b: maal(sa.a, sb.b) };
+      n = { t: ta ? 'add' : 'sub', a: n, b: maal(sa.b, sb.a) };
+      n = { t: ta === tb ? 'add' : 'sub', a: n, b: maal(sa.b, sb.b) };
+      return { node: n, regel: R_TWEE_SOMMEN };
+    }
+    // een factor die zelf een som is (4 + √2), wacht tot beide sommen uitgerekend zijn: dan is het 'twee sommen'
+    if (sb && !sa && isGetal(x.a) && x.a.v.size <= 1 && uitwerken(sb)) return { node: { t: sb.t, a: maal(x.a, sb.a), b: maal(x.a, sb.b) }, regel: R_DISTR };
+    if (sa && !sb && isGetal(x.b) && x.b.v.size <= 1 && uitwerken(sa)) return { node: { t: sa.t, a: maal(sa.a, x.b), b: maal(sa.b, x.b) }, regel: R_DISTR };
+  }
+  const r = inKind(x, 'a') || inKind(x, 'b'); if (r) return r;
+  const a = x.a, b = x.b;
+  const alsM = herschrijfAlsMacht(x);
+  if (alsM) return alsM;
+  if (a.kind === 'pow' && b.kind === 'pow' && a.b === b.b) {
+    const kaal = { t: 'mul', a: machtAtoom(a.b, a.e), b: machtAtoom(b.b, b.e) };
+    if (a.s < 0 && b.s < 0) return { node: kaal, regel: R_MIN_MAAL_MIN };
+    if (a.s < 0 || b.s < 0) return { node: { t: 'neg', a: kaal }, stil: true };
+    return { node: { t: 'pow', a: NI(a.b), b: { t: 'add', a: NI(a.e), b: NI(b.e) } }, regel: R_PRODUCT_MACHTEN };
+  }
+  if (a.kind === 'surd' && b.kind === 'surd') {
+    return { node: { t: 'sqrt', a: { t: 'mul', a: NQ(a.r), b: NQ(b.r) } }, regel: 'product van wortels: √a · √b = √(a · b)' };
+  }
+  for (const k of ['a', 'b']) if (x[k].kind === 'pow') return met(x, k, ontvouw(x[k]));
+  for (const k of ['a', 'b']) if (teVereenvoudigen(x[k])) return met(x, k, vereenvoudig(x[k]));
+  if (beideNegatief(a, b)) return { node: { t: 'mul', a: N(eNeg(a.v)), b: N(eNeg(b.v)) }, regel: R_MIN_MAAL_MIN };
+  {
+    const la = letterMacht(a), lb = letterMacht(b);   // a² · a³: eerst de exponenten optellen
+    if (la && lb && la.x === lb.x) return { node: { t: 'pow', a: NL(la.x), b: { t: 'add', a: NI(la.e), b: NI(lb.e) } }, regel: R_PRODUCT_MACHTEN };
+  }
+  const v = eMul(a.v, b.v);
+  if (eIsRat(a.v) && eIsRat(b.v)) {
+    const qa = eRat(a.v), qb = eRat(b.v);
+    if (qInt(qa) && qInt(qb)) return { node: N(v), regel: 'vermenigvuldigen' };
+    const rn = qa.n * qb.n, rd = qa.d * qb.d;
+    return { node: ggd(rn, rd) > 1n ? ruw(rn, rd, 'onv') : N(v), regel: R.maalBreuk };
+  }
+  if (a.v.size > 1 && b.v.size > 1) return { node: N(v), regel: 'twee sommen vermenigvuldigen: elke term maal elke term' };
+  if (a.v.size > 1 || b.v.size > 1) return { node: N(v), regel: 'distributiviteit: de factor maal elke term' };
+  if (a.v.size === 1 && b.v.size === 1 && (eLetters(a.v) || eLetters(b.v))) {
+    const ta = eenterm(a.v), tb = eenterm(b.v);
+    if (ta.l && tb.l && [...ta.l.keys()].some(l => tb.l.has(l))) return { node: N(v), regel: R_PRODUCT_MACHTEN };
+    const een = t => abs(t.q.n) === 1n && t.q.d === 1n;
+    if (een(ta) || een(tb)) return { node: N(v), stil: true };       // 3 · a is gewoon 3a
+    return { node: N(v), regel: ta.r !== 1n && tb.r !== 1n ? 'product van wortels: √a · √b = √(a · b)' : 'vermenigvuldigen' };
+  }
+  const wortelA = !eIsRat(a.v), wortelB = !eIsRat(b.v);
+  if (wortelA && wortelB) return { node: N(v), regel: 'product van wortels: √a · √b = √(a · b)' };
+  const w = wortelA ? a : b;
+  const [coef] = [...w.v.values()];
+  if (coef.n === 1n && coef.d === 1n) return { node: N(v), stil: true };
+  return { node: N(v), regel: 'vermenigvuldigen' };
+}
+
+function stapBreuk(x) {
+  const r = inKind(x, 'a') || inKind(x, 'b'); if (r) return r;
+  const a = x.a, b = x.b;
+  if (b.v.size === 0) throw new Fout('nul');
+  const alsM = herschrijfAlsMacht(x);
+  if (alsM) return alsM;
+  if (a.kind === 'pow' && b.kind === 'pow' && a.b === b.b) {
+    const kaal = { t: 'frac', a: machtAtoom(a.b, a.e), b: machtAtoom(b.b, b.e) };
+    if (a.s < 0 && b.s < 0) return { node: kaal, regel: R_MIN_DOOR_MIN };
+    if (a.s < 0 || b.s < 0) return { node: { t: 'neg', a: kaal }, stil: true };
+    return { node: { t: 'pow', a: NI(a.b), b: { t: 'sub', a: NI(a.e), b: NI(b.e) } }, regel: R_QUOTIENT_MACHTEN };
+  }
+  if (a.kind === 'surd' && b.kind === 'surd') {
+    return { node: { t: 'sqrt', a: { t: 'frac', a: NQ(a.r), b: NQ(b.r) } }, regel: 'quotiënt van wortels: √a / √b = √(a/b)' };
+  }
+  for (const k of ['a', 'b']) if (x[k].kind === 'pow') return met(x, k, ontvouw(x[k]));
+  for (const k of ['a', 'b']) if (teVereenvoudigen(x[k])) return met(x, k, vereenvoudig(x[k]));
+  if (beideNegatief(a, b)) return { node: { t: 'frac', a: N(eNeg(a.v)), b: N(eNeg(b.v)) }, regel: R_MIN_DOOR_MIN };
+  if (eLetters(a.v) || eLetters(b.v)) {
+    if (b.v.size > 1) throw new Fout('vast');          // een som met een letter in de noemer is niet te vereenvoudigen
+    const la = letterMacht(a), lb = letterMacht(b);     // a⁵/a³: eerst de exponenten aftrekken
+    if (la && lb && la.x === lb.x) return { node: { t: 'pow', a: NL(la.x), b: { t: 'sub', a: NI(la.e), b: NI(lb.e) } }, regel: R_QUOTIENT_MACHTEN };
+    const tb = eenterm(b.v);
+    const v = eMul(a.v, eInv(b.v));
+    const deelt = tb.l && [...a.v.keys()].some(k => { const sl = leesSleutel(k); return sl.l && [...tb.l.keys()].some(l => sl.l.has(l)); });
+    if (deelt) return { node: N(v), regel: R_QUOTIENT_MACHTEN };
+    if (tb.r !== 1n) return { node: N(v), regel: R.wortelvrij + ': teller en noemer maal de wortel' };
+    if (a.v.size > 1) return { node: N(v), regel: 'teller en noemer delen door hetzelfde getal' };
+    if (a.v.size === 0) return { node: NI(0), regel: 'delen' };
+    if (!tb.l && tb.q.d !== 1n) return { node: { t: 'mul', a, b: NQ(qDiv(Q(1), tb.q)) }, regel: R.omgekeerde };   // a gedeeld door een breuk
+    const ta = eenterm(a.v);                            // 6a/2 vereenvoudigt, 3a/2 en 3/a blijven staan
+    const blijft = ta.q.d === 1n && tb.q.d === 1n && tb.q.n > 0n && ggd(ta.q.n, tb.q.n) === 1n;
+    return blijft ? { node: N(v), stil: true } : { node: N(v), regel: 'breuk vereenvoudigen' };
+  }
+  if (eIsRat(a.v) && eIsRat(b.v)) {
+    const qa = eRat(a.v), qb = eRat(b.v);
+    if (qInt(qa) && qInt(qb)) {
+      const q = Q(qa.n, qb.n);
+      if (qInt(q)) return { node: NQ(q), regel: 'delen' };
+      if (qb.n > 0n && ggd(qa.n, qb.n) === 1n) return { node: NQ(q), stil: true };
+      return { node: NQ(q), regel: 'breuk vereenvoudigen' };
+    }
+    return { node: { t: 'mul', a, b: NQ(qDiv(Q(1), qb)) }, regel: qInt(qb) ? 'delen door een getal is vermenigvuldigen met het omgekeerde' : R.omgekeerde };
+  }
+  if (eIsRat(b.v)) return { node: N(eMul(a.v, E(qDiv(Q(1), eRat(b.v))))), regel: 'teller en noemer delen door hetzelfde getal' };
+  if (b.v.size === 1) {
+    const [[k]] = b.v;
+    const w = () => wortelAtoom(Q(BigInt(k)));
+    return { node: { t: 'frac', a: { t: 'mul', a, b: w() }, b: { t: 'mul', a: b, b: w() } }, regel: R.wortelvrij + ': teller en noemer maal de wortel' };
+  }
+  return { node: N(eMul(a.v, eInv(b.v))), regel: R.wortelvrij + ' met de toegevoegde tweeterm' };
+}
+
+function stapMacht(x) {
+  {
+    const som = somVan(x.a);
+    const kwadraat = x.b.t === 'num' && !x.b.kind && eIsRat(x.b.v) && eRat(x.b.v).n === 2n && eRat(x.b.v).d === 1n;
+    if (som && kwadraat && uitwerken(som)) {
+      const plus = som.t === 'add';
+      const dubbel = maal(maal(NI(2), som.a), som.b);
+      const n = { t: 'add', a: { t: plus ? 'add' : 'sub', a: { t: 'pow', a: som.a, b: NI(2) }, b: dubbel }, b: { t: 'pow', a: som.b, b: NI(2) } };
+      return { node: n, regel: plus ? 'kwadraat van een som: (a + b)² = a² + 2ab + b²' : 'kwadraat van een verschil: (a − b)² = a² − 2ab + b²' };
+    }
+  }
+  const r = inKind(x, 'a') || inKind(x, 'b'); if (r) return r;
+  const a = x.a, b = x.b;
+  if (b.kind === 'pow') return met(x, 'b', ontvouw(b));
+  if (!eIsRat(b.v) || !qInt(eRat(b.v))) throw new Fout('exponent');
+  const n = eRat(b.v).n;
+  if (a.kind === 'pow' && a.s < 0) return met(x, 'a', ontvouw(a));
+  if (a.kind === 'pow') {
+    return { node: { t: 'pow', a: NI(a.b), b: { t: 'mul', a: NI(a.e), b: NI(n) } }, regel: 'macht van een macht: exponenten vermenigvuldigen' };
+  }
+  if (a.kind === 'surd' && n === 2n) return { node: NQ(a.r), regel: 'kwadraat van een wortel: (√a)² = a' };
+  if (teVereenvoudigen(a)) return met(x, 'a', vereenvoudig(a));
+  if (!a.kind && a.v.size === 1 && eLetters(a.v)) {
+    const lm = letterMacht(a), t = eenterm(a.v);
+    if (n === 0n) return { node: NI(1), regel: 'exponent nul: a⁰ = 1' };
+    if (n === 1n) return { node: a, stil: true };
+    if (lm && lm.e === 1) return n > 0n ? { node: NL(lm.x, Number(n)), stil: true } : { node: NL(lm.x, Number(n)), regel: 'negatieve exponent: a⁻ⁿ = 1/aⁿ' };
+    if (lm) return { node: { t: 'pow', a: NL(lm.x), b: { t: 'mul', a: NI(lm.e), b: NI(n) } }, regel: 'macht van een macht: exponenten vermenigvuldigen' };
+    if (n < 0n) return { node: { t: 'pow', a: N(eInv(a.v)), b: NI(-n) }, regel: 'negatieve exponent: neem het omgekeerde van het grondtal' };
+    const breuk = t.q.d !== 1n || [...t.l.values()].some(e => e < 0);
+    return { node: N(ePow(a.v, n)), regel: breuk ? 'macht van een breuk: teller en noemer tot de macht' : 'macht van een product: elke factor tot de macht' };
+  }
+  if (eIsRat(a.v)) {
+    const q = eRat(a.v);
+    if (qInt(q)) return { node: machtAtoom(q.n, n), stil: true };
+    if (n < 0n) return { node: { t: 'pow', a: NQ(qDiv(Q(1), q)), b: NI(-n) }, regel: 'negatieve exponent: neem het omgekeerde van het grondtal' };
+    if (n === 0n) return { node: NI(1), regel: 'exponent nul: a⁰ = 1' };
+    if (n === 1n) return { node: NQ(q), stil: true };
+    return { node: { t: 'frac', a: { t: 'pow', a: NI(q.n), b: NI(n) }, b: { t: 'pow', a: NI(q.d), b: NI(n) } }, regel: 'macht van een breuk: teller en noemer tot de macht' };
+  }
+  if (n === 0n && a.v.size) return { node: NI(1), regel: 'exponent nul: a⁰ = 1' };
+  if (n < 0n) return { node: { t: 'pow', a: N(eInv(a.v)), b: NI(-n) }, regel: 'negatieve exponent: neem het omgekeerde van het grondtal' };
+  let regel = 'macht uitrekenen';
+  if (n === 2n && a.v.size > 1) regel = 'kwadraat van een som: (a + b)² = a² + 2ab + b²';
+  else if (a.v.size === 1) regel = 'macht van een product: elke factor tot de macht';
+  return { node: N(ePow(a.v, n)), regel };
+}
+
+function stapWortel(x) {
+  const r = inKind(x, 'a'); if (r) return r;
+  const a = x.a;
+  if (a.kind === 'pow') return met(x, 'a', ontvouw(a));
+  if (teVereenvoudigen(a)) return met(x, 'a', vereenvoudig(a));
+  if (!eIsRat(a.v)) throw new Fout(eLetters(a.v) ? 'letter' : 'vast');
+  const q = eRat(a.v);
+  if (q.n < 0n) throw new Fout('negatief');
+  if (q.n === 0n) return { node: NI(0), regel: 'wortel van nul' };
+  const [k, m] = kwadraatvrij(q.n * q.d);
+  if (m === 1n) return { node: NQ(Q(k, q.d)), regel: qInt(q) ? 'wortel van een volkomen kwadraat' : 'wortel van een breuk: wortel van teller en noemer' };
+  return { node: wortelAtoom(q), stil: true };
+}
+
+// ---------- Kaartjes ----------
+const DOMEINEN = {
+  B: 'Bewerkingen en haakjes', Q: 'Breuken', M: 'Machten', E: 'Exponentkaartjes', W: 'Vierkantswortels', L: 'Letters'
+};
+const KAARTDATA = [
+  ['B0a', '4', ''], ['B0c', '2', ''], ['B0d', '1', ''], ['B0e', '−3', ''], ['B0f', '−2', ''],
+  ['B1a', '3 · (□ + 2)', 'Distributiviteit', [['distributiviteit']]],
+  ['B1c', '(□ + 4) · 2', 'Distributiviteit met de factor achteraan', [['distributiviteit']]],
+  ['B1d', '3 · (□ + a)', 'Distributiviteit met een letter', [['distributiviteit']]],
+  ['B1f', '7x − □ · x', 'Afzonderen', [['gelijksoortige termen','product van machten']]],
+  ['B2b', '−2 · (□ − 5)', 'Negatieve factor verdelen', [['distributiviteit']]],
+  ['B2c', '−(□ + 3) + 8', 'Tegengestelde van een som', [['tegengestelde van een som','minteken voor haakjes']]],
+  ['B2d', '10 − (x − □)', 'Minteken voor haakjes met een letter', [['minteken voor haakjes']]],
+  ['B2e', '−(□ − a) + 5', 'Tegengestelde van een som met een letter', [['tegengestelde van een som']]],
+  ['B2f', '−2 · □ · (−3)', 'Tekenregel', [['tekenregel']]],
+  ['B3a', '(a + 2) · (a − □)', 'Twee sommen vermenigvuldigen', [['twee sommen vermenigvuldigen']]],
+  ['B3b', '12 − 2 · (□ + 3)', 'Volgorde, minteken en verdelen samen', [['distributiviteit']]],
+  ['B3d', '(□ − 2)²', 'Kwadraat van een verschil', [['kwadraat van een verschil']]],
+  ['B3e', '(x + □) · (x − 1)', 'Twee sommen vermenigvuldigen', [['twee sommen vermenigvuldigen']]],
+  ['B3g', '(□ + x)²', 'Kwadraat van een som met een letter', [['kwadraat van een som','macht van een product']]],
+  ['Q0a', '1/2', ''], ['Q0b', '1/4', ''], ['Q0c', '3/4', ''], ['Q0d', '2/3', ''], ['Q0e', '1/3', ''], ['Q0f', '−1/2', ''], ['Q0g', '3/2', ''],
+  ['Q1a', '2/3 · □', 'Breuken vermenigvuldigen', [['breuken vermenigvuldigen','distributiviteit']]],
+  ['Q1b', '□ + 1/4', 'Breuken optellen', [['breuken gelijknamig maken','tellers optellen','tellers aftrekken']]],
+  ['Q1c', '(3/4)/□', 'Delen door een getal of een breuk', [['delen door een getal','delen door een breuk']]],
+  ['Q2a', '□/(3/4)', 'Delen door een breuk', [['delen door een breuk']]],
+  ['Q2b', '5/6 − □', 'Ongelijknamige breuken aftrekken', [['breuken gelijknamig maken','tellers optellen','tellers aftrekken']]],
+  ['Q2c', '−1/2 · □', 'Teken bij vermenigvuldigen', [['breuken vermenigvuldigen','distributiviteit','tekenregel']]],
+  ['Q3a', '2/3 · (□ − 1/6)', 'Haakjes, aftrekken en vermenigvuldigen', [['breuken gelijknamig maken','tellers optellen','tellers aftrekken','distributiviteit'],['breuken vermenigvuldigen']]],
+  ['Q3b', '(□ + 1/2)/(3/4)', 'Optellen en delen door een breuk', [['breuken gelijknamig maken','tellers optellen','tellers aftrekken'],['delen door een breuk']]],
+  ['M0a', '2³', ''], ['M0b', '2⁴', ''], ['M0c', '2⁵', ''], ['M0d', '3²', ''], ['M0e', '2⁻¹', ''], ['M0f', '2⁻³', ''],
+  ['M1b', '(□)²', 'Macht van een macht', [['macht van een macht','macht van een breuk','macht van een product','kwadraat van een wortel','kwadraat van een som','kwadraat van een verschil']]],
+  ['M1c', '□ · 2⁻²', 'Product van machten, negatieve exponent', [['product van machten']]],
+  ['M1f', '7 · (□)⁰', 'Exponent nul', [['exponent nul']]],
+  ['M2a', '□/2⁵', 'Quotiënt van machten, negatieve exponent', [['quotiënt van machten']]],
+  ['M2c', '(□)⁻¹', 'Negatieve exponent: het omgekeerde', [['negatieve exponent','macht van een macht']]],
+  ['M2d', '(□ · √3)²', 'Macht van een product', [['macht van een product','product van wortels','kwadraat van een wortel']]],
+  ['M2e', '(a⁵ · □)/a³', 'Quotiënt van machten met een letter', [['quotiënt van machten']]],
+  ['M2i', '□/2³', 'Quotiënt van machten', [['quotiënt van machten']]],
+  ['M2m', '3 · (□)⁻¹', 'Negatieve exponent en een factor', [['negatieve exponent','macht van een macht']]],
+  ['M2n', '(x⁴ · □)/x²', 'Quotiënt van machten met een letter', [['quotiënt van machten']]],
+  ['M3a', '(□)⁻²', 'Negatieve exponent op een geheel', [['negatieve exponent','macht van een macht']]],
+  ['M3b', '−□²', 'Het minteken hoort niet bij het grondtal', [['macht uitrekenen','macht van','tekenregel','kwadraat van']]],
+  ['E4a', '2³ · 2^{□}', 'Exponenten optellen', [['product van machten']]],
+  ['E4b', '2^{□}/2⁵', 'Exponenten aftrekken', [['quotiënt van machten']]],
+  ['E4d', '2^{□} · 2⁻²', 'Exponenten optellen met een negatieve exponent', [['product van machten']]],
+  ['E4e', '3² · 3^{□}', 'Exponenten optellen, grondtal 3', [['product van machten']]],
+  ['E4f', '3^{□}/3²', 'Exponenten aftrekken, grondtal 3', [['quotiënt van machten']]],
+  ['E4g', '(2^{□})²', 'Exponenten vermenigvuldigen', [['macht van een macht']]],
+  ['E4h', '2⁴/2^{□}', 'Exponenten aftrekken, vakje in de noemer', [['quotiënt van machten']]],
+  ['W0a', '√3', ''], ['W0b', '√2', ''], ['W0e', '√8', ''], ['W0f', '√18', ''],
+  ['W1b', '(√□)²', 'Kwadraat van een wortel', [['kwadraat van een wortel','wortel van een volkomen kwadraat']]],
+  ['W2b', '□/√2', 'Quotiënt van wortels', [['quotiënt van wortels','noemer wortelvrij']]],
+  ['W2c', '□ · √3 + √12', 'Gelijksoortige wortels met een factor', [['gelijksoortige wortels']]],
+  ['W2e', '√□/√2', 'Quotiënt van wortels', [['quotiënt van wortels','noemer wortelvrij']]],
+  ['W3b', '(□ + √3)²', 'Vereenvoudigen, optellen en kwadrateren', [['kwadraat van een som']]],
+  ['W3c', '√(□²)', 'Een vierkantswortel is nooit negatief', [['wortel van een volkomen kwadraat','kwadraat van een wortel','wortel van een breuk']]],
+  ['W3e', '(□ + √2) · (3 − √2)', 'Twee sommen met wortels', [['twee sommen vermenigvuldigen','distributiviteit']]],
+  ['L0a', 'a', ''], ['L0d', '−a', ''], ['L0h', 'x²', ''], ['L0i', '−2x', ''], ['L0j', 'x³', '']
+];
+const NIVEAU_INVUL = {B0e: 2, B0f: 2, Q0d: 2, Q0e: 2, Q0f: 2, Q0g: 2, M0d: 2, M0e: 2, M0f: 2, W0e: 2, W0f: 2, L0d: 2, L0h: 2, L0i: 2, L0j: 2};
+const STAPELS = [
+  { nr: 1, naam: 'Haakjes en breuken, met een letter', niveau: 'basis',
+    S: ['B2b','B2d','B3e','B3g','M2n','Q1a','Q2c','Q3a'], F: ['B0a','B0c','B0e','B0f','Q0f','Q0g'] },
+  { nr: 2, naam: 'Machten en exponenten, met een letter', niveau: 'basis',
+    S: ['E4d','E4e','E4g','E4h','M1b','M2c','M2m','M3a'], F: ['B0f','L0h','L0j','M0a','W0b','W0e'] },
+  { nr: 3, naam: 'Haakjes en wortels, met een letter', niveau: 'basis',
+    S: ['B1d','B2b','B2e','M1f','M2e','W2b','W3b','W3e'], F: ['B0a','B0c','B0e','L0a','W0e','W0f'] },
+  { nr: 4, naam: 'Breuken en machten', niveau: 'basis',
+    S: ['E4b','E4d','E4f','E4h','Q1a','Q2b','Q3b','W1b'], F: ['B0a','M0a','M0d','M0f','Q0c','Q0e'] },
+  { nr: 5, naam: 'Wortels en breuken', niveau: 'basis',
+    S: ['E4g','M2d','Q1c','Q2a','Q2b','W1b','W2e','W3c'], F: ['B0c','M0e','Q0a','Q0c','Q0f','W0a'] },
+  { nr: 6, naam: 'Haakjes, machten en meer, met een letter', niveau: 'uitdaging',
+    S: ['B1a','B2c','B3b','B3d','M2m','M2n','W2b','W3e'], F: ['L0i','Q0d','Q0f','Q0g','W0b','W0e'] },
+  { nr: 7, naam: 'Breuken, wortels en machten', niveau: 'uitdaging',
+    S: ['B2f','M2c','M3a','Q1b','Q3b','W2c','W2e','W3c'], F: ['B0d','B0e','B0f','M0f','Q0b','Q0e'] },
+  { nr: 8, naam: 'Alles door elkaar', niveau: 'uitdaging',
+    S: ['B1d','B2c','B2e','B3a','B3d','M2e','Q3a','W2c'], F: ['B0d','L0d','M0e','Q0a','Q0d','Q0e'] },
+  { nr: 9, naam: 'Machten met getallen', niveau: 'basis',
+    S: ['E4a','E4b','E4f','M1b','M1c','M2a','M2i','M3b'], F: ['M0a','M0b','M0c','M0e','M0f','Q0b'] },
+  { nr: 10, naam: 'Haakjes en breuken, zonder wortels', niveau: 'instap',
+    S: ['B1a','B1c','B1f','B2f','Q1b','Q1c','Q2a','Q2c'], F: ['B0d','Q0a','Q0b','Q0c','Q0d','Q0g'] }
+];
+const ROUTES = [[1,7,2], [2,10,3], [3,5,8], [4,8,5], [5,3,9], [6,1,4], [7,4,1], [8,2,7], [9,6,10], [10,9,6]];
+const KAARTEN = {};
+const KAARTLIJST = KAARTDATA.map(([nr, tekst, lokt, doel]) => {
+  const { boom, vakjes } = ontleed(tekst);
+  // doel: de regels waarvoor het kaartje gemaakt is (groepen; binnen een groep volstaat één regel)
+  const k = { nr, tekst, lokt, doel: doel || null, boom, vakjes, dom: nr[0], niveau: nr[1] === '0' ? (NIVEAU_INVUL[nr] || 1) : Number(nr[1]) };
+  KAARTEN[nr] = k;
+  return k;
+});
+
+function vakjesVan(x, uit = []) {
+  if (x.t === 'slot') uit[x.i] = x;
+  else for (const k of ['a', 'b']) if (x[k]) vakjesVan(x[k], uit);
+  return uit;
+}
+function vulIn(x, waarden) {
+  if (x.t === 'slot') return waarden[x.i];
+  if (x.t === 'num') return x;
+  const y = Object.assign({}, x);
+  for (const k of ['a', 'b']) if (x[k]) y[k] = vulIn(x[k], waarden);
+  return plat(y);
+}
+
+/* Een samenstelling is { kaart, kinderen: [samenstelling | null, ...] } */
+function maak(nr) { const kaart = KAARTEN[nr]; return { kaart, kinderen: new Array(kaart.vakjes).fill(null) }; }
+function aantalKaartjes(s) { return s ? 1 + s.kinderen.reduce((t, k) => t + aantalKaartjes(k), 0) : 0; }
+function openVakjes(s) { return s ? s.kinderen.reduce((t, k) => t + (k ? openVakjes(k) : 1), 0) : 1; }
+function code(s) {                // kaartnummers van buiten naar binnen, van links naar rechts
+  const uit = [];
+  (function ga(x) { if (!x) { uit.push('?'); return; } uit.push(x.kaart.nr); x.kinderen.forEach(ga); })(s);
+  while (uit.length && uit[uit.length - 1] === '?') uit.pop();
+  return uit.join(' ');
+}
+function leesCode(tekst) {
+  const stukken = tekst.match(/[A-Za-z][0-9][A-Za-z]|\?/g) || [];
+  let i = 0;
+  function lees() {
+    if (i >= stukken.length) return null;
+    const t = stukken[i++];
+    if (t === '?') return null;
+    const nr = t[0].toUpperCase() + t.slice(1).toLowerCase();
+    if (!KAARTEN[nr]) throw new Error('Kaartje ' + nr + ' bestaat niet');
+    const inst = maak(nr);
+    for (let v = 0; v < inst.kinderen.length; v++) inst.kinderen[v] = lees();
+    return inst;
+  }
+  const r = lees();
+  if (i < stukken.length) throw new Error('Kaartje ' + stukken[i][0].toUpperCase() + stukken[i].slice(1).toLowerCase() + ' past nergens meer: er is geen vakje vrij');
+  return r;
+}
+function domeinen(s, uit = new Set()) { if (s) { uit.add(s.kaart.dom); s.kinderen.forEach(k => domeinen(k, uit)); } return uit; }
+
+/* Mag kaartje nr in dit vakje? Geeft een foutmelding of null. */
+function magHier(nr, inExponent) {
+  if (inExponent && nr[0] !== 'B') return 'In een exponentvakje komen alleen kaartjes van bewerkingen en haakjes (B).';
+  return null;
+}
+
+// Uitwerking van één kaartje, met de waarden van de vakjes al ingevuld.
+function werkUit(boom) {
+  const regels = [{ mml: mml(boom) }];
+  let teller = 0;
+  for (;;) {
+    const r = stap(boom);
+    if (!r) break;
+    boom = r.node;
+    if (!r.stil) regels.push({ mml: mml(boom), regel: r.regel, focus: mml(r.focus) });
+    if (++teller > 200) throw new Fout('vast');
+  }
+  // eindigt de uitwerking op een stille stap (bijvoorbeeld −(−2a) = 2a), toon dan toch de laatste vorm
+  if (regels.length > 1) { const laatste = mml(boom); if (regels[regels.length - 1].mml !== laatste) regels.push({ mml: laatste }); }
+  return { regels, waarde: boom };
+}
+function kleineMacht(w) {          // een macht die je vlot uit het hoofd uitrekent
+  const q = eRat(w.v);
+  return abs(q.n) <= 1000n && q.d <= 1000n;
+}
+function eindvorm(waarde, regels) {   // laatste kaartje: tot de eenvoudigste vorm; een grote macht blijft staan
+  let w = waarde, teller = 0;
+  while (teller++ < 20) {
+    let r = null;
+    if (w.t === 'num' && w.kind === 'pow' && kleineMacht(w)) r = ontvouw(w);
+    else if (w.t === 'num' && teVereenvoudigen(w)) r = vereenvoudig(w);
+    else if (w.t !== 'num') r = stap(w);
+    if (!r) break;
+    const vorige = w;
+    w = r.node;
+    if (!r.stil) regels.push({ mml: mml(w), regel: r.regel, focus: mml(r.focus || vorige) });
+  }
+  return w;
+}
+const eindMml = eind => (eind.kind === 'pow' ? mml(eind) : mml(N(eind.v)));
+function benader(s) {             // benadering met kommagetallen, voor wat niet mooi uitkomt
+  function b(x, kinderen) {
+    switch (x.t) {
+      case 'num': return eBenader(x.v);
+      case 'add': return b(x.a, kinderen) + b(x.b, kinderen);
+      case 'sub': return b(x.a, kinderen) - b(x.b, kinderen);
+      case 'mul': return b(x.a, kinderen) * b(x.b, kinderen);
+      case 'frac': return b(x.a, kinderen) / b(x.b, kinderen);
+      case 'pow': return Math.pow(b(x.a, kinderen), b(x.b, kinderen));
+      case 'sqrt': return Math.sqrt(b(x.a, kinderen));
+      case 'neg': return -b(x.a, kinderen);
+      case 'par': return b(x.a, kinderen);
+      case 'slot': return b(kinderen[x.i].kaart.boom, kinderen[x.i].kinderen);
+    }
+  }
+  return b(s.kaart.boom, s.kinderen);
+}
+function kostVan(regels) {          // grootste getal onderweg, dan het aantal stappen
+  let cijfers = 0, stappen = 0;
+  for (const l of regels) {
+    if (l.regel) stappen++;
+    for (const m of l.mml.matchAll(/<mn>(\d+)/g)) cijfers = Math.max(cijfers, m[1].length);
+  }
+  return { cijfers, stappen };
+}
+const WEGEN = [['regels', 'met de rekenregel'], ['direct', 'eerst uitrekenen']];
+/* Rekent een samenstelling uit, kaartje per kaartje van binnen naar buiten.
+   Per kaartje worden beide wegen geprobeerd; verschillen ze, dan staan ze allebei in groep.wegen.
+   De kortste weg bepaalt in welke vorm de waarde naar het volgende kaartje gaat. */
+function rekenUit(s) {
+  const groepen = [];
+  let top = null;
+  function ga(inst) {
+    const waarden = inst.kinderen.map(ga);
+    const boom = vulIn(inst.kaart.boom, waarden);
+    let wegen = [], fout = null;
+    for (const [strategie, naam] of WEGEN) {
+      try {
+        STRATEGIE = strategie;
+        const r = werkUit(boom);
+        r.eind = inst === s ? eindvorm(r.waarde, r.regels) : r.waarde;
+        wegen.push({ naam, regels: r.regels, waarde: r.waarde, eind: r.eind });
+      } catch (e) { if (!(e instanceof Fout)) { STRATEGIE = 'regels'; throw e; } fout = fout || e; }
+    }
+    STRATEGIE = 'regels';
+    if (!wegen.length) throw fout;
+    if (wegen.length === 2) {
+      if (!eGelijk(wegen[0].waarde.v, wegen[1].waarde.v)) throw new Error('De twee wegen geven een andere uitkomst bij ' + inst.kaart.nr);
+      const [ka, kb] = wegen.map(w => kostVan(w.regels));
+      const zelfde = wegen[0].regels.map(l => l.mml).join('|') === wegen[1].regels.map(l => l.mml).join('|');
+      if (zelfde || (kb.cijfers > 15 && ka.cijfers <= 15)) wegen = [wegen[0]];
+      else if (ka.cijfers > 15 && kb.cijfers <= 15) wegen = [wegen[1]];
+      else {
+        const maat = k => [k.cijfers > 4 ? k.cijfers : 0, k.stappen];
+        const [x, y] = [maat(ka), maat(kb)];
+        const verschil = x[0] - y[0] || x[1] - y[1];
+        if (verschil < 0) wegen[0].kortste = true;
+        if (verschil > 0) wegen[1].kortste = true;
+      }
+    }
+    const beste = wegen.find(w => w.kortste) || wegen[0];
+    if (beste.regels.length > 1 || wegen.length > 1) groepen.push({ inst, wegen, regels: beste.regels });
+    if (inst === s) top = beste;
+    return beste.waarde;
+  }
+  ga(s);
+  return { groepen, waarde: top.waarde, eind: top.eind };
+}
+for (const k of KAARTLIJST) if (k.vakjes === 0) k.positief = !(eBenader(rekenUit(maak(k.nr)).waarde.v) <= 0);
+
+// ---------- Is dit een goede oefening? ----------
+const GEWOON_REKENWERK = new Set(['optellen', 'aftrekken', 'vermenigvuldigen', 'delen', 'macht uitrekenen', 'breuk vereenvoudigen',
+  'teller en noemer delen door hetzelfde getal']);
+/* Regels die samen één regel van het regelblad vormen, tellen als één. */
+const FAMILIE = {
+  'breuken gelijknamig maken': 'breuken optellen of aftrekken', 'tellers optellen, noemer behouden': 'breuken optellen of aftrekken',
+  'tellers aftrekken, noemer behouden': 'breuken optellen of aftrekken',
+  'delen door een breuk is vermenigvuldigen met het omgekeerde': 'delen door een breuk of een getal',
+  'delen door een getal is vermenigvuldigen met het omgekeerde': 'delen door een breuk of een getal',
+  'kwadraat van een som': 'kwadraat van een som of verschil', 'kwadraat van een verschil': 'kwadraat van een som of verschil',
+  'wortel van een volkomen kwadraat': 'wortel trekken', 'wortel van een breuk': 'wortel trekken',
+  'noemer wortelvrij maken met de toegevoegde tweeterm': 'noemer wortelvrij maken',
+  'schrijf het getal als een macht met hetzelfde grondtal': null
+};
+function eenvoudigeUitkomst(res) {
+  if (res.eind.kind === 'pow') return abs(res.eind.e) <= 20n;
+  const v = res.eind.v;
+  if (eIsRat(v)) {
+    const q = eRat(v);
+    if (qInt(q)) return abs(q.n) <= 1000n;
+    let d = q.d; while (d % 2n === 0n) d /= 2n; while (d % 5n === 0n) d /= 5n;
+    return abs(q.n) <= 100n && (q.d <= 48n || (d === 1n && q.d <= 1024n));
+  }
+  if (v.size > (eLetters(v) ? 3 : 2)) return false;
+  for (const [k, q] of v) {
+    const sl = leesSleutel(k);
+    if (abs(q.n) > 60n || q.d > 12n || sl.r > 30n) return false;
+    if (sl.l) for (const e of sl.l.values()) if (Math.abs(e) > 6) return false;
+  }
+  return true;
+}
+/* Beoordeelt een uitgerekende samenstelling met de maatstaven van de analyse:
+   treedt in elk kaartje de eigen regel op, zijn er twee verschillende regels, blijft het kort en blijven de getallen klein? */
+function beoordeel(s, res) {
+  const groep = new Map();
+  for (const g of res.groepen) groep.set(g.inst, g);
+  const namen = regels => regels.filter(l => l.regel).map(l => l.regel);
+  const treft = (n, doel) => doel.every(gr => gr.some(p => n.some(x => x.startsWith(p))));
+  const families = new Set();
+  let alleRegels = true, stappen = 0, cijfers = 0;
+  (function ga(inst, ouder) {
+    inst.kinderen.forEach(k => ga(k, inst));
+    const g = groep.get(inst);
+    if (g) {
+      for (const n of namen(g.regels)) {
+        stappen++;
+        if (GEWOON_REKENWERK.has(n)) continue;
+        const kort = n.split(':')[0], f = kort in FAMILIE ? FAMILIE[kort] : kort;
+        if (f) families.add(f);
+      }
+      cijfers = Math.max(cijfers, kostVan(g.regels).cijfers);
+    }
+    if (!inst.kaart.doel) return;
+    let ok = !!g && g.wegen.some(w => treft(namen(w.regels), inst.kaart.doel));
+    if (!ok && ouder && groep.get(ouder)) ok = treft(namen(groep.get(ouder).regels), inst.kaart.doel);   // een macht die pas in het volgende kaartje wordt uitgewerkt
+    if (!ok) alleRegels = false;
+  })(s, null);
+  const eenvoudig = eenvoudigeUitkomst(res);
+  return { alleRegels, families: [...families], gemengd: families.size >= 2, kort: stappen <= 12, klein: cijfers <= 3, eenvoudig,
+    goed: alleRegels && families.size >= 2 && stappen <= 12 && cijfers <= 3 && eenvoudig };
+}
+
+// ---------- Uitkomst in verschillende vormen ----------
+function kommagetal(q) {
+  let d = q.d, k = 0;
+  while (d % 2n === 0n) { d /= 2n; }
+  while (d % 5n === 0n) { d /= 5n; }
+  if (d !== 1n) return null;
+  let t = 1n;
+  while ((q.n * t) % q.d !== 0n && k < 8) { t *= 10n; k++; }
+  if ((q.n * t) % q.d !== 0n) return null;
+  let c = (abs(q.n) * t / q.d).toString().padStart(k + 1, '0');
+  const tekst = k ? c.slice(0, c.length - k) + ',' + c.slice(c.length - k) : c;
+  return (q.n < 0n ? '−' : '') + tekst;
+}
+function afgerond(x) {
+  const t = Math.abs(x).toFixed(3).replace('.', ',');
+  return (x < 0 ? '−' : '') + t;
+}
+function vormen(eind, waarde) {
+  const uit = [];
+  const v = eind.v;
+  if (eLetters(v)) return [{ naam: 'Eenvoudigste vorm', mml: mml(N(v)) }];
+  const grootGetal = eind.kind === 'pow';
+  if (grootGetal) uit.push({ naam: 'Als macht', mml: mml(eind) });
+  uit.push({ naam: grootGetal ? 'Uitgerekend' : 'Eenvoudigste vorm', mml: mml(N(v)) });
+  if (grootGetal) { /* de macht staat er al */ }
+  else if (waarde.kind === 'pow' && waarde.e !== 1n) uit.push({ naam: 'Als macht', mml: mml(waarde) });
+  else if (eIsRat(v) && v.size) {
+    const q = eRat(v);
+    for (const g of [2n, 3n, 5n, 10n]) {
+      let gevonden = null;
+      for (let e = 2n; e <= 40n && !gevonden; e++) {
+        const p = g ** e;
+        if (q.n === p && q.d === 1n) gevonden = e;
+        if (q.n === 1n && q.d === p) gevonden = -e;
+      }
+      if (gevonden) { uit.push({ naam: 'Als macht', mml: mml(machtAtoom(g, gevonden)) }); break; }
+    }
+  }
+  if (v.size === 1 && !v.has('1')) {
+    const [[k, c]] = v;
+    if (c.n > 0n && !(c.n === 1n && c.d === 1n)) {
+      uit.push({ naam: 'Als één wortel', mml: '<msqrt>' + ratMml(qMul(qMul(c, c), Q(BigInt(k)))) + '</msqrt>' });
+    }
+  }
+  if (eIsRat(v)) {
+    const q = eRat(v);
+    if (!qInt(q)) {
+      const k = kommagetal(q);
+      uit.push({ naam: k ? 'Als kommagetal' : 'Afgerond', mml: (k ? '' : mo('≈')) + mn(k || afgerond(qNum(q))) });
+    }
+  } else uit.push({ naam: 'Afgerond', mml: mo('≈') + mn(afgerond(eBenader(v))) });
+  return uit;
+}
+function soortUitkomst(eind, waarde) {
+  const v = eind.v;
+  if (waarde.kind === 'pow') return (waarde.s < 0 ? 'het tegengestelde van ' : '') + 'een macht van ' + waarde.b;
+  if (v.size === 0) return 'nul';
+  if (eLetters(v)) return v.size === 1 ? 'één term met een letter' : 'een som met een letter';
+  if (eIsRat(v)) return qInt(eRat(v)) ? 'een geheel getal' : 'een breuk';
+  return v.size === 1 ? 'één wortelvorm' : 'een som met een wortel';
+}
+
+const MELDING = {
+  nul: 'Hier wordt door nul gedeeld. Dat kan niet.',
+  negatief: 'Onder het wortelteken komt een negatief getal. Die vierkantswortel bestaat niet in de reële getallen.',
+  exponent: 'De exponent is geen geheel getal. Dat is leerstof voor later. Kies een ander kaartje.',
+  vast: 'Deze combinatie komt niet mooi uit: ze is niet verder te vereenvoudigen met de regels van het regelblad.',
+  groot: 'De getallen worden hier te groot. Kies een ander kaartje.',
+  letter: 'Onder het wortelteken staat een letter. Die wortel werken we hier niet uit. Kies een ander kaartje.'
+};
+
+const HINT = {
+  'optellen': 'Tel de twee getallen op.',
+  'aftrekken': 'Trek het tweede getal af van het eerste.',
+  'vermenigvuldigen': 'Vermenigvuldig de twee getallen.',
+  'delen': 'Deel de teller door de noemer.',
+  'breuk vereenvoudigen': 'Teller en noemer hebben een gemeenschappelijke deler. Deel ze er allebei door.',
+  'breuken gelijknamig maken': 'De noemers zijn verschillend. Zoek een gemeenschappelijke noemer.',
+  'tellers optellen, noemer behouden': 'De noemers zijn gelijk. Tel alleen de tellers op.',
+  'tellers aftrekken, noemer behouden': 'De noemers zijn gelijk. Trek alleen de tellers van elkaar af.',
+  'breuken vermenigvuldigen: teller maal teller, noemer maal noemer': 'Vermenigvuldig teller met teller en noemer met noemer.',
+  'delen door een breuk is vermenigvuldigen met het omgekeerde': 'Delen door een breuk? Keer die breuk om en vermenigvuldig.',
+  'delen door een getal is vermenigvuldigen met het omgekeerde': 'Delen door een getal is vermenigvuldigen met 1 gedeeld door dat getal.',
+  'teller en noemer delen door hetzelfde getal': 'Teller en noemer hebben een gemeenschappelijke factor. Deel ze er allebei door.',
+  'tegengestelde van een som: elk teken keert om': 'Het minteken voor de haakjes keert elk teken binnen de haakjes om.',
+  'distributiviteit: de factor maal elke term': 'Vermenigvuldig de factor met elke term tussen de haakjes.',
+  'twee sommen vermenigvuldigen: elke term maal elke term': 'Vermenigvuldig elke term van de eerste som met elke term van de tweede.',
+  'macht uitrekenen': 'Schrijf de macht als een product en reken uit.',
+  'schrijf het getal als een macht met hetzelfde grondtal': 'Dit getal is zelf een macht van hetzelfde grondtal. Schrijf het zo, dan kun je de exponenten samennemen.',
+  'plusteken voor haakjes: de haakjes mogen weg': 'Er staat een plusteken voor de haakjes. Je mag de haakjes gewoon weglaten.',
+  'minteken voor haakjes: elk teken keert om': 'Er staat een minteken voor de haakjes. Laat de haakjes weg en keer elk teken erbinnen om.',
+  'kwadraat van een verschil: (a − b)² = a² − 2ab + b²': 'Dit is een merkwaardig product. Vergeet het dubbel product niet, met een minteken ervoor.',
+  'tekenregel: min maal min is plus': 'Twee mintekens bij een vermenigvuldiging geven samen een plus.',
+  'tekenregel: min gedeeld door min is plus': 'Een minteken boven en onder de breukstreep geven samen een plus.',
+  'exponent nul: a⁰ = 1': 'Elk getal tot de macht nul is 1.',
+  'negatieve exponent: a⁻ⁿ = 1/aⁿ': 'Een negatieve exponent: schrijf 1 gedeeld door dezelfde macht met een positieve exponent.',
+  'negatieve exponent: neem het omgekeerde van het grondtal': 'Een negatieve exponent: keer het grondtal om en maak de exponent positief.',
+  'product van machten met hetzelfde grondtal: exponenten optellen': 'Het grondtal is hetzelfde en er staat een maalteken. Tel de exponenten op.',
+  'quotiënt van machten met hetzelfde grondtal: exponenten aftrekken': 'Het grondtal is hetzelfde boven en onder de breukstreep. Trek de exponenten af.',
+  'macht van een macht: exponenten vermenigvuldigen': 'Een macht tot een macht. Vermenigvuldig de exponenten.',
+  'macht van een breuk: teller en noemer tot de macht': 'Verhef de teller en de noemer elk apart tot de macht.',
+  'macht van een product: elke factor tot de macht': 'Verhef elke factor apart tot de macht.',
+  'kwadraat van een som: (a + b)² = a² + 2ab + b²': 'Dit is een merkwaardig product. Vergeet het dubbel product niet.',
+  'kwadraat van een wortel: (√a)² = a': 'Het kwadraat en de wortel heffen elkaar op.',
+  'wortel vereenvoudigen': 'Zoek onder het wortelteken een volkomen kwadraat als factor en breng het voor de wortel.',
+  'wortel van een volkomen kwadraat': 'Welk positief getal geeft in het kwadraat het getal onder de wortel?',
+  'wortel van een breuk: wortel van teller en noemer': 'Neem de wortel van de teller en van de noemer apart.',
+  'wortel van nul': 'De wortel van nul is nul.',
+  'gelijksoortige wortels samennemen': 'Dezelfde wortel komt twee keer voor. Tel hoeveel keer je die wortel in totaal hebt.',
+  'gelijksoortige termen samennemen: de letter afzonderen': 'Dezelfde letter komt in beide termen voor. Zonder ze af: tel de getallen voor de letter samen.',
+  'product van wortels: √a · √b = √(a · b)': 'Twee wortels vermenigvuldigen: zet alles onder één wortelteken.',
+  'quotiënt van wortels: √a / √b = √(a/b)': 'Een wortel gedeeld door een wortel: zet de breuk onder één wortelteken.',
+  'noemer wortelvrij maken: teller en noemer maal de wortel': 'Er staat een wortel in de noemer. Vermenigvuldig teller en noemer met die wortel.',
+  'noemer wortelvrij maken met de toegevoegde tweeterm': 'Vermenigvuldig teller en noemer met de toegevoegde tweeterm van de noemer.'
+};
+
+
+
+/* ============================================================
+   Bediening van de pagina
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const wisk = (inhoud, blok) => '<math' + (blok ? ' display="block"' : '') + '>' + inhoud + '</math>';
+const veilig = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const kaartMml = k => mml(k.boom);
+const chip = k => '<span class="nr d-' + k.dom + '">' + k.nr + '</span>';
+const volledig = (s, vorm) => mml(s.kaart.boom, 'top', { kinderen: s.kinderen, vorm });
+const KLEURNAAM = { B: 'blauw', Q: 'oranje', M: 'groen', E: 'geel', W: 'paars', L: 'grijs' };
+const ALLE_KLEUREN = ['B', 'Q', 'M', 'E', 'W', 'L'];
+const NEUTRAAL = 'In deze oefening ga je niet expliciet aan de slag met interessante rekenregels.';
+
+let wortel = null;                 // de samenstelling die de leerling bouwt
+
+// ---------- Tabbladen ----------
+function toonTab(naam) {
+  document.querySelectorAll('main > section').forEach(s => { s.hidden = s.id !== 'tab-' + naam; });
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('actief', b.dataset.tab === naam));
+}
+
+// ---------- Bouwen ----------
+function melding(tekst) { $('melding').textContent = tekst || ''; }
+function controleer(s) {           // exponentvakjes: alleen B-kaartjes
+  let fout = null;
+  (function ga(x, exp) {
+    if (!x) return;
+    if (exp && x.kaart.dom !== 'B') fout = 'Kaartje ' + x.kaart.nr + ' ligt in een exponentvakje. ' + magHier(x.kaart.nr, true);
+    const vakjes = vakjesVan(x.kaart.boom);
+    x.kinderen.forEach((k, i) => ga(k, exp || !!vakjes[i].exp));
+  })(s, false);
+  return fout;
+}
+function leesInvoer() {
+  let s;
+  try { s = leesCode($('rij').value); }
+  catch (e) { melding(e.message + '.'); return; }
+  const fout = s ? controleer(s) : null;
+  if (fout) { melding(fout); return; }
+  melding('');
+  wortel = s;
+  teken();
+}
+function vlak(s, uit = []) { if (s) { uit.push(s.kaart); s.kinderen.forEach(k => vlak(k, uit)); } return uit; }
+
+function teken() {
+  const r = $('resultaat');
+  if (!wortel) { r.innerHTML = ''; return; }
+  let uit = '<div class="paneel"><h2>2. Controleer je kaartjes</h2><p class="uitleg">Dit zijn de kaartjes die je intikte. Liggen dezelfde op je tafel?</p><div class="tegels">' +
+    vlak(wortel).map(k => '<div class="kaart d-' + k.dom + '">' + chip(k) + wisk(kaartMml(k)) + '</div>').join('') + '</div>' +
+    '<p class="uitleg">Zo liggen ze in elkaar:</p><div class="groot">' +
+    wisk('<mrow class="vak d-' + wortel.kaart.dom + '">' + volledig(wortel, 'vak') + '</mrow>', true) + '</div>';
+  const open = openVakjes(wortel);
+  if (open) {
+    r.innerHTML = uit + '<p class="wacht">Er ' + (open === 1 ? 'is nog 1 vakje' : 'zijn nog ' + open + ' vakjes') +
+      ' leeg. Tik het volgende kaartnummer erachter.</p></div>';
+    return;
+  }
+  uit += '<p class="uitleg">Zo schrijf je de uitdrukking op:</p><div class="groot">' + wisk(volledig(wortel, 'gewoon'), true) + '</div>' +
+    '<p class="klein">De site zet alleen haakjes waar ze nodig zijn. Extra haakjes in jouw versie zijn niet fout.</p></div>';
+  uit += '<div class="paneel"><h2>3. Reken zelf uit, en kijk daarna</h2><p class="uitleg">Open alleen wat je nodig hebt.</p>';
+  try {
+    const res = rekenUit(wortel);
+    const oordeel = beoordeel(wortel, res);
+    if (!oordeel.families.length || (!oordeel.alleRegels && oordeel.families.length < 2)) uit += '<p class="klein nota">' + NEUTRAAL + '</p>';
+    uit += '<details class="sectie"><summary>Hints</summary>' + hintHtml(res) + '</details>';
+    uit += '<details class="sectie"><summary>Uitkomst</summary>' + uitkomstHtml(res) + '</details>';
+    uit += '<details class="sectie"><summary>Uitwerking met de gebruikte rekenregels</summary>' + uitwerkingHtml(res, wortel) + '</details>';
+  } catch (e) {
+    if (!(e instanceof Fout)) throw e;
+    uit += '<p class="fout">' + MELDING[e.code] + '</p>';
+    if (e.code === 'vast') {
+      const b = benader(wortel);
+      if (Number.isFinite(b)) uit += '<p>De waarde is ongeveer ' + wisk(mn(afgerond(b))) + '.</p>';
+    }
+  }
+  r.innerHTML = uit + '</div>';
+}
+
+/* Eén hint per rekenstap: waar je moet kijken en wat je daar doet. */
+function hintLijst(res) {
+  const h = [];
+  res.groepen.forEach((g, gi) => {
+    let eerste = true;
+    for (const l of g.regels) {
+      if (!l.regel) continue;
+      let kop = '';
+      if (eerste) {
+        if (res.groepen.length > 1) {
+          kop += '<div class="hintkop">' + (gi === 0 ? 'Begin bij het binnenste kaartje ' : 'Ga nu naar kaartje ') +
+            chip(g.inst.kaart) + ': ' + wisk(g.regels[0].mml) + '</div>';
+        }
+        if (g.wegen.length > 1) {
+          const w = g.wegen.find(x => x.kortste) || g.wegen[0];
+          kop += '<div class="hintkop">Hier zijn twee goede wegen. Deze hints volgen ' + (w.kortste ? 'de kortste' : 'de eerste') +
+            ': ' + veilig(w.naam) + '. De andere staat bij de uitwerking.</div>';
+        }
+      }
+      eerste = false;
+      h.push(kop + '<div class="hintregel">Kijk naar ' + wisk(l.focus) + '. ' + veilig(HINT[l.regel] || l.regel) + '</div>');
+    }
+  });
+  return h;
+}
+function hintHtml(res) {
+  const h = hintLijst(res);
+  if (!h.length) return '<p>Hier is geen rekenwerk nodig: het kaartje is al een getal.</p>';
+  return '<ol class="hints">' + h.map((x, i) => '<li' + (i ? ' hidden' : '') + '>' + x + '</li>').join('') + '</ol>' +
+    (h.length > 1 ? '<button class="meer" data-n="' + h.length + '">Volgende hint (1 van ' + h.length + ' getoond)</button>' : '');
+}
+function uitkomstHtml(res) {
+  return '<table class="vormen">' + vormen(res.eind, res.waarde).map(v =>
+    '<tr><th>' + v.naam + '</th><td>' + wisk(v.mml) + '</td></tr>').join('') + '</table>';
+}
+function stappenHtml(regels) {
+  return '<table class="stappen">' + regels.map((l, i) => '<tr><td class="is">' + (i ? '=' : '') + '</td><td>' + wisk(l.mml) +
+    '</td><td class="regel">' + (l.regel ? veilig(l.regel) : '') + '</td></tr>').join('') + '</table>';
+}
+function uitwerkingHtml(res, s) {
+  let uit = '';
+  for (const g of res.groepen) {
+    uit += '<div class="groep"><div class="groepkop">' + chip(g.inst.kaart) +
+      (g.inst.kaart.lokt ? ' <span class="klein">' + veilig(g.inst.kaart.lokt) + '</span>' : '') + '</div>';
+    if (g.wegen.length > 1) {
+      uit += '<p class="klein wegnota">Hier kun je op twee manieren rekenen. Allebei zijn ze juist.</p><div class="wegen">' +
+        g.wegen.map((w, i) => '<div class="weg"><div class="wegtitel">Weg ' + (i + 1) + ': ' + veilig(w.naam) +
+          (w.kortste ? ' <span class="kortste">hier de kortste weg</span>' : '') + '</div>' + stappenHtml(w.regels) + '</div>').join('') + '</div>';
+    } else uit += stappenHtml(g.regels);
+    uit += '</div>';
+  }
+  if (!res.groepen.length) uit += '<p>Dit kaartje is al een getal.</p>';
+  return uit + '<p class="besluit">Dus: ' + wisk(volledig(s, 'gewoon') + mo('=') + eindMml(res.eind)) + '</p>';
+}
+
+// ---------- Opgaven maken ----------
+const kies = lijst => lijst[Math.floor(Math.random() * lijst.length)];
+function mooi(res) {              // ruime grens: de uitkomst is nog leesbaar
+  if (res.waarde.kind === 'pow') return abs(res.waarde.e) <= 30n && res.waarde.e !== 1n;
+  const v = res.eind.v;
+  if (eIsRat(v)) { const q = eRat(v); return abs(q.n) <= 5000n && q.d <= 400n; }
+  return eenvoudigeUitkomst(res);
+}
+/* keuze = { kleuren: Set van letters, niveaus: Set van getallen, n: aantal kaartjes, stapel: nummer of 0 }
+   Met een stapel komen alle kaartjes uit die stapel; kleuren en niveaus tellen dan niet. */
+function maakOpgave(keuze) {
+  const stapel = keuze.stapel ? STAPELS.find(s => s.nr === keuze.stapel) : null;
+  const inStapel = stapel ? new Set(stapel.S.concat(stapel.F)) : null;
+  const hoogste = stapel ? 9 : Math.max(...keuze.niveaus);
+  const metVakje = d => KAARTLIJST.filter(k => k.dom === d && k.vakjes > 0 && (stapel ? inStapel.has(k.nr) : (d === 'E' || keuze.niveaus.has(k.niveau))));
+  const zonder = d => KAARTLIJST.filter(k => k.dom === d && k.vakjes === 0 && (stapel ? inStapel.has(k.nr) : k.niveau <= hoogste));
+  const kleuren = stapel ? ALLE_KLEUREN.filter(d => metVakje(d).length || zonder(d).length) : [...keuze.kleuren];
+  const gewone = kleuren.filter(d => d !== 'E');
+  const nodig = new Set(kleuren);
+  if (nodig.has('E')) nodig.add('B');          // een exponentkaartje krijgt altijd een blauw kaartje
+  const wens = stapel ? 1 : Math.min(keuze.n, nodig.size);
+  const start = kleuren.flatMap(metVakje);
+  if (!start.length) return null;
+  let reserve = null;                // een opgave die mooi uitkomt maar niet aan alle maatstaven voldoet
+  for (let poging = 0; poging < 900; poging++) {
+    const top = maak(kies(start).nr);
+    let geplaatst = 1, open = top.kinderen.length, mislukt = false;
+    (function vul(s, exp) {
+      const vakjes = vakjesVan(s.kaart.boom);
+      for (let i = 0; i < s.kinderen.length && !mislukt; i++) {
+        const e = exp || !!vakjes[i].exp;
+        let kaart = null;
+        if (geplaatst + open < keuze.n) {
+          const bron = (e ? ['B'] : kleuren).flatMap(metVakje)
+            .filter(k => geplaatst + open + k.vakjes <= keuze.n);
+          if (bron.length) kaart = kies(bron);
+        }
+        if (!kaart) {
+          const bron = (e ? ['B'] : (gewone.length ? gewone : ['B'])).flatMap(zonder);
+          if (!bron.length) { mislukt = true; return; }
+          kaart = kies(bron);
+        }
+        const kind = maak(kaart.nr);
+        s.kinderen[i] = kind;
+        geplaatst++;
+        open += kind.kinderen.length - 1;
+        vul(kind, e);
+      }
+    })(top, false);
+    if (mislukt || aantalKaartjes(top) !== keuze.n) continue;
+    if (poging < 600 && domeinen(top).size < wens) continue;
+    try {
+      const res = rekenUit(top);
+      if (!res.groepen.length || !mooi(res)) continue;
+      if (beoordeel(top, res).goed) return { s: top, res };          // eerst zoeken naar een opgave die aan alle maatstaven voldoet
+      if (!reserve) reserve = { s: top, res };
+      if (poging > 500) return reserve;
+    } catch (e) { if (!(e instanceof Fout)) throw e; }
+  }
+  return reserve;
+}
+let reeks = [];
+function leesKeuze() {
+  const aangevinkt = naam => new Set([...document.querySelectorAll('input[name="' + naam + '"]:checked')].map(i => i.value));
+  return { kleuren: aangevinkt('kleur'), niveaus: new Set([...aangevinkt('niveau')].map(Number)), n: Number($('kies-kaartjes').value),
+    stapel: Number($('kies-stapel').value) };
+}
+function maakReeks() {
+  const keuze = leesKeuze(), aantal = Number($('kies-aantal').value);
+  reeks = [];
+  if (!keuze.stapel && !keuze.kleuren.size) { $('reeks').innerHTML = '<p class="fout">Kies minstens één kleur.</p>'; return; }
+  if (!keuze.stapel && !keuze.niveaus.size) { $('reeks').innerHTML = '<p class="fout">Kies minstens één niveau.</p>'; return; }
+  const gezien = new Set();
+  for (let i = 0; i < aantal * 25 && reeks.length < aantal; i++) {
+    const o = maakOpgave(keuze);
+    if (!o) break;
+    if (gezien.has(code(o.s))) continue;
+    gezien.add(code(o.s));
+    reeks.push(o);
+  }
+  tekenReeks();
+}
+function tekenReeks() {
+  if (!reeks.length) {
+    $('reeks').innerHTML = '<p class="fout">Met deze keuze vond ik geen opgave die mooi uitkomt. Vink een kleur of een niveau bij aan, of kies een ander aantal kaartjes.</p>';
+    return;
+  }
+  $('reeks').innerHTML = '<ol class="opgaven">' + reeks.map((o, i) =>
+    '<li><div class="opgave">' + wisk(volledig(o.s, 'gewoon'), true) + '</div><div class="onder"><span class="klein">kaartjes: ' +
+    vlak(o.s).map(chip).join(' ') + '</span> <button class="open" data-i="' + i + '">Bekijk bij Bouwen</button></div>' +
+    '<details class="sectie"><summary>Uitkomst</summary>' + uitkomstHtml(o.res) + '</details></li>').join('') + '</ol>' +
+    '<div class="oplossingen"' + ($('met-oplossing').checked ? '' : ' hidden') + '><h3>Oplossingen</h3><ol>' +
+    reeks.map(o => '<li>' + wisk(eindMml(o.res.eind)) + '</li>').join('') + '</ol></div>';
+}
+function exponentNota() {
+  const keuze = leesKeuze();
+  $('exponent-nota').hidden = !!keuze.stapel || !keuze.kleuren.has('E');
+  $('vrije-keuze').hidden = !!keuze.stapel;            // met een stapel tellen kleuren en niveaus niet
+}
+
+// ---------- Kaartjes en afdrukken ----------
+const kaartHtml = (k, merk) => '<div class="kaart d-' + k.dom + '" title="' + veilig(k.lokt || 'invulkaartje') + '">' + chip(k) +
+  (merk ? '<span class="stapelmerk">stapel ' + merk + '</span>' : '') + wisk(kaartMml(k)) + '</div>';
+function tekenKaartjes() {
+  const nr = Number($('toon-stapel').value);
+  let uit = '';
+  if (nr) {                          // één stapel: eerst de kaartjes met een vakje, dan de invulkaartjes
+    const s = STAPELS.find(x => x.nr === nr);
+    uit += '<h3 class="domeinkop">Stapel ' + s.nr + ': ' + veilig(s.naam) + ' <span class="klein">(' + s.niveau + ')</span></h3>' +
+      '<p class="klein niet-afdrukken">Acht kaartjes met een vakje en zes invulkaartjes. Op elk kaartje staat bij het afdrukken het nummer van de stapel.</p><div class="tegels">' +
+      s.S.concat(s.F).map(x => kaartHtml(KAARTEN[x], s.nr)).join('') + '</div>';
+  } else {
+    for (const d of ALLE_KLEUREN) {
+      uit += '<h3 class="d-' + d + ' domeinkop"><span class="nr d-' + d + '">' + d + '</span> ' + DOMEINEN[d] + '</h3><div class="tegels">' +
+        KAARTLIJST.filter(k => k.dom === d).map(k => kaartHtml(k, 0)).join('') + '</div>';
+    }
+  }
+  $('alle-kaartjes').innerHTML = uit;
+}
+function tekenKleuren() {
+  $('kleuren').innerHTML = ALLE_KLEUREN.map(d =>
+    '<div class="kleurkaart d-' + d + '"><span class="letter">' + d + '</span><strong>' + DOMEINEN[d] + '</strong><span>' + KLEURNAAM[d] + '</span></div>').join('');
+  $('kleurkeuze').innerHTML = ['B', 'Q', 'M', 'W', 'L', 'E'].map(d =>
+    '<label class="vink d-' + d + '"><input type="checkbox" name="kleur" value="' + d + '"' + (d === 'B' || d === 'Q' ? ' checked' : '') + '> ' +
+    '<strong>' + d + '</strong> ' + DOMEINEN[d].toLowerCase() + '</label>').join('');
+  const opties = STAPELS.map(s => '<option value="' + s.nr + '">Stapel ' + s.nr + ': ' + veilig(s.naam) + ' (' + s.niveau + ')</option>').join('');
+  $('kies-stapel').innerHTML = '<option value="0">Alle kaartjes (kies zelf kleuren en niveaus)</option>' + opties;
+  $('toon-stapel').innerHTML = '<option value="0">Alle kaartjes per kleur</option>' + opties;
+  $('aantal-kaartjes').textContent = KAARTLIJST.length;
+  // overzicht voor de leraar: de stapels en de routes van de duo's
+  $('stapels-overzicht').innerHTML = '<table class="niveaus"><tr><th>Stapel</th><th>Niveau</th><th>Kaartjes met een vakje</th><th>Invulkaartjes</th></tr>' +
+    STAPELS.map(s => '<tr><td>' + s.nr + '. ' + veilig(s.naam) + '</td><td>' + s.niveau + '</td><td>' + s.S.map(x => chip(KAARTEN[x])).join(' ') +
+      '</td><td>' + s.F.map(x => chip(KAARTEN[x])).join(' ') + '</td></tr>').join('') + '</table>';
+  $('routes-overzicht').innerHTML = '<table class="niveaus"><tr><th>Duo</th><th>Ronde 1</th><th>Ronde 2</th><th>Ronde 3</th></tr>' +
+    ROUTES.map((r, i) => '<tr><td>' + (i + 1) + '</td>' + r.map(x => '<td>stapel ' + x + '</td>').join('') + '</tr>').join('') + '</table>';
+}
+/* Kiest per kaartje de grootste letter waarmee de formule nog binnen het afgedrukte kaartje past. */
+function pasKaartjesIn() {
+  const CM = 96 / 2.54, grootste = 24;                 // 24 px = 18 pt
+  const breedte = 5.3 * CM, hoogte = 2.45 * CM;        // ruimte binnen een kaartje van 6 op 3,6 cm
+  for (const k of document.querySelectorAll('#alle-kaartjes .kaart')) {
+    const m = k.querySelector('math');
+    const nu = parseFloat(getComputedStyle(m).fontSize), r = m.getBoundingClientRect();
+    if (!r.width || !r.height) continue;
+    const past = Math.min(grootste, nu * breedte / r.width * 0.95, nu * hoogte / r.height * 0.95);
+    k.style.setProperty('--afdruk', past.toFixed(1) + 'px');
+  }
+}
+function drukAf(klasse) {
+  if (klasse === 'druk-kaartjes') pasKaartjesIn();
+  document.body.classList.add(klasse);
+  const klaar = () => { document.body.classList.remove(klasse); window.removeEventListener('afterprint', klaar); };
+  window.addEventListener('afterprint', klaar);
+  window.print();
+}
+
+// ---------- Start ----------
+document.addEventListener('DOMContentLoaded', () => {
+  tekenKleuren();
+  document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => toonTab(b.dataset.tab)));
+  $('rij').addEventListener('input', leesInvoer);
+  $('wis').addEventListener('click', () => { $('rij').value = ''; wortel = null; melding(''); teken(); $('rij').focus(); });
+  $('resultaat').addEventListener('click', e => {
+    if (!e.target.classList.contains('meer')) return;
+    const lijst = e.target.parentElement;
+    const verborgen = lijst.querySelector('li[hidden]');
+    if (verborgen) verborgen.hidden = false;
+    const rest = lijst.querySelectorAll('li[hidden]').length, n = Number(e.target.dataset.n);
+    if (!rest) e.target.remove(); else e.target.textContent = 'Volgende hint (' + (n - rest) + ' van ' + n + ' getoond)';
+  });
+  $('maak').addEventListener('click', maakReeks);
+  $('met-oplossing').addEventListener('change', () => { if (reeks.length) tekenReeks(); });
+  $('kleurkeuze').addEventListener('change', exponentNota);
+  $('kies-stapel').addEventListener('change', exponentNota);
+  $('toon-stapel').addEventListener('change', tekenKaartjes);
+  $('reeks').addEventListener('click', e => {
+    if (!e.target.classList.contains('open')) return;
+    $('rij').value = code(reeks[Number(e.target.dataset.i)].s);
+    leesInvoer(); toonTab('bouwen'); window.scrollTo(0, 0);
+  });
+  $('druk-reeks').addEventListener('click', () => drukAf('druk-reeks'));
+  $('druk-kaartjes').addEventListener('click', () => drukAf('druk-kaartjes'));
+  tekenKaartjes();
+  exponentNota();
+  toonTab('bouwen');
+  teken();
+});
+
+</script>
+</body>
+</html>
